@@ -1,0 +1,106 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
+use App\Http\Controllers\Api\V1\Auth\LoginController;
+use App\Http\Controllers\Api\V1\Auth\LogoutController;
+use App\Http\Controllers\Api\V1\Auth\RegisterController;
+use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\GuarantorController;
+use App\Http\Controllers\Api\V1\LeaseController;
+use App\Http\Controllers\Api\V1\MaintenanceRequestController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OccupantController;
+use App\Http\Controllers\Api\V1\Organization\ActivateOrganizationController;
+use App\Http\Controllers\Api\V1\OrganizationRenterController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\RentChargeController;
+use App\Http\Controllers\Api\V1\RenterInvitationController;
+use App\Http\Controllers\Api\V1\RentIncrementProposalController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\UserRoleController;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * Authentication Routes
+ */
+Route::prefix('auth')->group(function () {
+    Route::post('/register', RegisterController::class);
+    Route::post('login', LoginController::class);
+    Route::post('/forgot-password', ForgotPasswordController::class);
+    Route::post('/reset-password', ResetPasswordController::class);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', LogoutController::class);
+    });
+});
+/**
+ * Protected routes
+ */
+Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group(function () {
+    Route::post('/organizations/{organization}/activate', ActivateOrganizationController::class);
+    Route::apiResource('organizations.renters', OrganizationRenterController::class);
+    Route::apiResource('properties', PropertyController::class);
+    Route::apiResource('properties.units', UnitController::class)->shallow();
+    Route::apiResource('leases', LeaseController::class);
+    Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
+
+    Route::get('/leases/{lease}/documents', [DocumentController::class, 'index']);
+    Route::post('/leases/{lease}/documents', [DocumentController::class, 'store']);
+
+    Route::get('/leases/{lease}/occupants', [OccupantController::class, 'index']);
+    Route::post('/leases/{lease}/occupants', [OccupantController::class, 'store']);
+    Route::get('/leases/{lease}/occupants/{occupant}/document', [OccupantController::class, 'document']);
+    Route::get('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'show']);
+    Route::put('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'update']);
+    Route::patch('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'update']);
+    Route::delete('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'destroy']);
+
+    Route::get('/leases/{lease}/guarantors', [GuarantorController::class, 'index']);
+    Route::post('/leases/{lease}/guarantors', [GuarantorController::class, 'store']);
+    Route::get('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'show']);
+    Route::put('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'update']);
+    Route::patch('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'update']);
+    Route::delete('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'destroy']);
+
+    Route::apiResource('maintenance-requests', MaintenanceRequestController::class);
+    Route::post('/maintenance-requests/{maintenance_request}/comment', [MaintenanceRequestController::class, 'comment']);
+
+    Route::post('/payments/intent', [PaymentController::class, 'createIntent']);
+    Route::post('/payments', [PaymentController::class, 'store']);
+    Route::get('/payments', [PaymentController::class, 'index']);
+
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read']);
+
+    Route::post('/rent-charges', [RentChargeController::class, 'store']);
+    Route::post('/rent-charges/{rentCharge}/resend-invoice', [RentChargeController::class, 'resendInvoice']);
+
+    Route::get('/rent-increment-proposals', [RentIncrementProposalController::class, 'index']);
+    Route::post('/rent-increment-proposals/{proposal}/approve', [RentIncrementProposalController::class, 'approve']);
+    Route::post('/rent-increment-proposals/{proposal}/reject', [RentIncrementProposalController::class, 'reject']);
+
+    //    Route::get('/dashboard/summary', [\App\Http\Controllers\Api\DashboardController::class, 'summary']);
+
+    Route::get('/roles', [RoleController::class, 'index']);
+    Route::get('/roles/available-permissions', [RoleController::class, 'availablePermissions']);
+    Route::post('/roles', [RoleController::class, 'store']);
+    Route::put('/roles/{role}', [RoleController::class, 'update']);
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+
+    Route::get('/users', [UserController::class, 'index']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::get('/users/{targetUser}', [UserController::class, 'show']);
+    Route::put('/users/{targetUser}', [UserController::class, 'update']);
+    Route::patch('/users/{targetUser}', [UserController::class, 'update']);
+    Route::delete('/users/{targetUser}', [UserController::class, 'destroy']);
+    Route::post('/users/{targetUser}/role', [UserRoleController::class, 'assign']);
+
+    Route::post('/renter-invitations', [RenterInvitationController::class, 'store']);
+    Route::post('/renter-invitations/{renterInvitation}/resend', [RenterInvitationController::class, 'resend']);
+    Route::post('/renter-invitations/{renterInvitation}/cancel', [RenterInvitationController::class, 'cancel']);
+});

@@ -1,0 +1,141 @@
+# Zoniq — Living Progress Tracker
+
+> **Last updated:** 2026-11-28
+> **Owner:** orchestrator agent; updated at every feature step 8/9 of
+> [doc 19](19-agentic-delivery-workflow.md#3-the-per-feature-loop).
+> This is the single status file agents should read before starting work.
+
+---
+
+## 1. Current phase
+
+**F-22 released. Awaiting confirmation for the next feature.**
+
+- Spec suite: docs 01–21 complete; source-document audit closed.
+- Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
+- F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27; F-22 on 2026-11-28.
+- Next: F-23 (hardening & release readiness) requires `proceed with F-23`.
+
+---
+
+## 2. Feature status
+
+| ID | Feature | Status | Notes |
+|----|---------|--------|-------|
+| F-00 | Module skeleton & shared kernel | **Released 2026-11-27** | 8 module READMEs, `App\Shared\ApiResponse`, 3 config files, 4 route files, Scramble/OpenAPI, 5 new tests |
+| F-01 | Platform identity & explicit abilities | **Released 2026-11-27** | `platform_admins`, `support_grants`, platform guard, explicit abilities, `/platform/me`, Gate bypass removed, 9 new tests |
+| F-02 | Staff multi-company / active org | **Released 2026-11-27** | `organization_user`, `TenantContext`, per-token active org, activate endpoint, job context; 6 new tests |
+| F-03 | Foundation hardening & CI baseline | **Released 2026-11-27** | Defects D-29…D-35, integrity guards D-36…D-41, 5 factories, 5 policies, CI; 10 new tests |
+| F-04 | Organization & plan metadata | **Released 2026-11-27** | Metadata-only projections, plans CRUD, grant-scoped agents; 5 new tests |
+| F-05 | Property / Unit / Lease management | **Released 2026-11-27** | CRUD, requests, resources, policies, tenant attachment; 6 new tests |
+| F-06 | Staff users & custom roles | **Released 2026-11-27** | Staff CRUD, owner/manager/accountant templates, 3 bundles; 6 new tests |
+| F-07 | `lease_renters` cutover & backfill | **Released 2026-11-27** | Backfill + read-only view, no dual writes |
+| F-08 | Occupants & guarantors | **Released 2026-11-27** | Nested CRUD, encrypted IDs, audit events |
+| F-09 | Renter access control (policy + scope) | **Released 2026-11-27** | Parity-tested predicate + query scope |
+| F-10 | Renter invitations | **Released 2026-11-27** | Hashed tokens, resend/cancel/expiry, uniform response |
+| F-11 | Registration / verification / association | **Released 2026-11-27** | `auth:tenant`, signed verification, atomic accept/decline |
+| F-12 | Rent charges & proration | **Released 2026-11-27** | Duplicate guard, scheduler, manual charge |
+| F-13 | Manual / partial payments | **Released 2026-11-27** | Allocation, refunds, dual payer |
+| F-14 | Stripe intent & webhook | **Released 2026-11-27** | Gateway contract + signature verification |
+| F-15 | Rent increment proposals | **Released 2026-11-27** | Lead days + backdated clamp |
+| F-16 | Invoice PDF & scheduled delivery | **Released 2026-11-27** | PDF, retry policy, admin alerts, resend |
+| F-17 | Dashboard & My Rentals | **Released 2026-11-27** | Scoped metrics + lease list |
+| F-18 | Rent & payment history | **Released 2026-11-27** | Ledger + payments |
+| F-19 | Lease documents | **Released 2026-11-27** | Signed URLs + access log |
+| F-20 | Maintenance (staff + renter) | **Released 2026-11-27** | CRUD/comments + SLA |
+| F-21 | Support staff & grants | **Released 2026-11-27** | Grant CRUD/revoke, scoped visibility, expiry audit |
+| F-22 | Notification centre & reminders | **Released 2026-11-28** | Staff/renter centres + scheduled reminders |
+| F-23 | Hardening & release readiness | Planned | Docs/ERD parity |
+| F-24 | Expense management | Planned (R6) | SD-9.1 |
+| F-25 | Reports & exports | Planned (R6) | SD-8.2, SD-14.1 |
+| F-26 | Unit types, floor, vacancy | Planned (R6) | SD-1.1, SD-10.1 |
+| F-27 | Payment methods & proof | Planned (R6) | SD-5.1 |
+| F-28 | Document categories & tenant NID | Planned (R6) | SD-2.1, SD-11.1 |
+| F-29 | General audit & timeline | Planned (R6) | SD-15.1 |
+| F-30 | Localization & BD defaults | Planned (R6) | AD-12 |
+
+**Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
+insights (product owner, 2026-11-27).
+
+---
+
+## 3. Decisions log
+
+| Group | Status | Where |
+|-------|--------|-------|
+| DQ-01…DQ-45 | All accepted/resolved | doc 13, doc 15 §14, doc 17 §12 |
+| AD-01…AD-16 | All accepted | doc 18 §2 |
+| AD-16 Auth tooling | Sanctum retained; no Passport/refresh tokens in v1 | docs 06 §1 |
+| AD-15 Tenancy roadmap | Shared DB now; `TenantContext` in F-02; future PostgreSQL RLS / hybrid dedicated DBs; no blanket DB-per-tenant | docs 05 §9, 12 §1 |
+| AD-11 API tooling | Scramble (free MIT) + Boost | doc 20 §7 |
+| AD-12 Localization | BDT default, per-org override, VAT/SMS seam | doc 18 §2, doc 21 §4 |
+| Source audit decisions | All accepted; advanced items removed | doc 21 §4 |
+
+---
+
+## 4. Completed work (historical)
+
+| Date | Work | Verification |
+|------|------|--------------|
+| 2026-11-24 | Specs docs 01–17 written; DQ-01…45 accepted | Docs |
+| 2026-11-24 | Laravel Boost added to `composer.json`/`composer.lock` | Composer |
+| 2026-11-24 | D-25, D-26, D-27, D-28 fixed with regression tests | 5 tests green |
+| 2026-11-24 | Phase 1 `organization_renters` migration/model/enum/factory/policy/controller/routes/tests | 9 tests green |
+| 2026-11-24 | Full suite run | 16 tests, 34 assertions, all passing |
+| 2026-11-25 | Architecture comparison; modular monolith accepted | Docs 18–20 |
+| 2026-11-25 | AD-11 Scramble selected; F-00 spec + plan authored | Docs 20, `features/F-00-*` |
+| 2026-11-26 | Source document audited | doc 21 |
+| 2026-11-27 | Specs finalized: BDT defaults, Release 6, audit decisions accepted; two advanced items removed from scope | docs 01/04/09/15/16/17/18/20/21 |
+| 2026-11-27 | F-00 implemented: shared kernel, 8 modules, 3 config files, 4 route files, Scramble/OpenAPI, 5 new tests | 21 tests / 54 assertions green; Pint clean; review `APPROVED` |
+
+---
+
+## 5. Outstanding actions
+
+1. Product owner confirms the next feature (recommended: F-01 platform identity).
+2. F-03 owns the 10 pre-existing Scramble `UnknownType` diagnostics recorded in
+   [F-00-review.md](features/F-00-review.md).
+3. Regenerate OpenAPI exports (`composer docs:api`) whenever routes/contracts change;
+   generation requires a migrated database.
+
+---
+
+## 6. Verification state
+
+| Check | State |
+|-------|-------|
+| `php artisan test --compact` | 110 passed / 377 assertions (2026-11-28) |
+| `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
+| `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
+| `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
+| `php artisan scramble:analyze --api=renter/platform/webhooks --fail-on-unknown` | No errors (empty docs expected) |
+| Default staff surface analyze | 10 pre-existing `UnknownType` diagnostics; owned by F-03 |
+
+---
+
+## 7. Change log
+
+| Date | Change |
+|------|--------|
+| 2026-11-27 | Tracker created at finalization of specs; F-00 still awaiting approval |
+| 2026-11-27 | F-00 released; tracker updated with test/Pint/OpenAPI results and two Minor findings |
+| 2026-11-27 | AD-15 accepted: shared now / tenant separation later via `TenantContext`; F-01/F-02 cards updated before implementation |
+| 2026-11-27 | F-01 released: platform identity, guard, abilities, `/platform/me`; Gate bypass removed; 30 tests / 72 assertions green |
+| 2026-11-27 | F-02 released: memberships, `TenantContext`, per-token active org, activate endpoint; 36 tests / 87 assertions green |
+| 2026-11-27 | F-03 released: hardening, factories/policies, CI, repo-wide Pint baseline; 46 tests / 110 assertions green |
+| 2026-11-27 | F-04 released: platform metadata + plans CRUD; 51 tests / 132 assertions green |
+| 2026-11-27 | F-05 released: property/unit/lease CRUD, policies and resources; 57 tests / 169 assertions green |
+| 2026-11-27 | F-06 released: staff CRUD and role bundles; 63 tests / 202 assertions green |
+| 2026-11-27 | F-07 released: `lease_renters` cutover + view; 65 tests / 212 assertions green |
+| 2026-11-27 | F-08 released: occupants/guarantors + audit; 68 tests / 233 assertions green |
+| 2026-11-27 | F-09 released: renter access predicate + scope; 77 tests / 253 assertions green |
+| 2026-11-27 | F-10 released: staff invitations + expiry command; 82 tests / 275 assertions green |
+| 2026-11-27 | F-11 released: renter auth/verification/association; 85 tests / 293 assertions green |
+| 2026-11-27 | F-12 released: charge generation/manual charges; 89 tests / 301 assertions green |
+| 2026-11-27 | F-13 released: payment allocation/refunds; 92 tests / 312 assertions green |
+| 2026-11-27 | F-14 released: Stripe intent + webhook; 94 tests / 319 assertions green |
+| 2026-11-27 | F-15 released: increment lead days + clamp; 97 tests / 325 assertions green |
+| 2026-11-27 | F-16 released: invoice PDF/delivery/retry; 100 tests / 336 assertions green |
+| 2026-11-27 | F-17…F-20 released: renter portal, documents, maintenance; 104 tests / 355 assertions green |
+| 2026-11-27 | F-21 released: support grants + expiry audit; 107 tests / 366 assertions green |
+| 2026-11-28 | F-22 released: notification centre + reminders; 110 tests / 377 assertions green |

@@ -1,0 +1,47 @@
+# API conventions (agent quick reference)
+
+Canonical narrative: [doc 20](../20-api-documentation-contract.md).
+Generated machine-readable contracts: [`openapi/`](openapi/) (created by F-00).
+
+## Surfaces
+
+| Surface | Prefix | Guard |
+|---------|--------|-------|
+| Staff | `/api/v1` | `auth:sanctum` |
+| Renter | `/api/v1/renter` | `auth:tenant` |
+| Platform | `/api/v1/platform` | `auth:platform` |
+| Webhooks | `/api/v1/webhooks` | signature only |
+
+A token must never work on another surface.
+
+## Envelope
+
+```json
+{ "status": "success", "message": "Success", "data": {} }
+{ "status": "error", "error_code": "VALIDATION_ERROR", "message": "...", "errors": {} }
+```
+
+`errors` may be `null`, `{}` or `[]` until F-03 standardizes it. Branch on
+`error_code`, never on message text.
+
+## Rules
+
+- snake_case JSON keys; integers for ids; ids are selectors, never authority.
+- Money = decimal string with 2 digits; currency default `BDT`.
+- Dates `YYYY-MM-DD`; timestamps ISO-8601 with offset.
+- Enums use exact lowercase strings from the endpoint doc.
+- Pagination: `?page=`, `?per_page=` (default 20); keys `data`, `current_page`,
+  `last_page`, `per_page`, `total` inside `data`.
+- Invitation tokens go in request bodies, never URLs or logs.
+- Unauthorized ids → `404`, never a 403 that reveals existence.
+- No UI that reveals whether an email is registered.
+
+## Regenerating contracts
+
+```powershell
+composer docs:api
+php artisan scramble:analyze --fail-on-unknown
+```
+
+Use the endpoint template in [doc 20 §4](../20-api-documentation-contract.md#4-canonical-endpoint-documentation-template)
+for every new or changed endpoint.

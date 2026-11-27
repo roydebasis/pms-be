@@ -1,0 +1,96 @@
+<?php
+
+use App\Models\Lease;
+use App\Models\LeaseOccupant;
+use App\Models\Organization;
+use App\Models\OrganizationMembership;
+use App\Models\Property;
+use App\Models\RenterAuditLog;
+use App\Models\Role;
+use App\Models\Tenant;
+use App\Models\Unit;
+use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Tests\TestCase;
+
+uses(TestCase::class);
+
+function participantsAdminToken(Organization $organization): string
+{
+    $admin = User::factory()->create();
+    OrganizationMembership::factory()->for($admin)->for($organization, 'organization')->create();
+    $role = Role::where('organization_id', $organization->id)->where('name', 'org_admin')->firstOrFail();
+    $admin->assignRole($role);
+    $issued = $admin->createToken('test');
+    $issued->accessToken->active_organization_id = $organization->id;
+    $issued->accessToken->save();
+
+    return $issued->plainTextToken;
+}
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+});
+
+it('manages occupants without creating renter accounts or exposing identity numbers', function () {
+    $organization = Organization::factory()->create();
+    $property = Property::factory()->for($organization)->create();
+    $unit = Unit::factory()->for($property)->create();
+    $lease = Lease::factory()->for($unit)->create();
+    $tenantsBefore = Tenant::count();
+    $this->withToken(participantsAdminToken($organization));
+
+    $created = $this->postJson("/api/v1/leases/{$lease->id}/occupants", [
+        'name' => 'Spouse', 'phone' => '555-0100', 'relationship' => 'spouse',
+        'identity_document_type' => 'nid', 'identity_document_number' => 'NID-12345',
+    ])->assertCreated();
+    $id = $created->json('data.id');
+
+    expect($created->json('data'))->not->toHaveKey('identity_document_number')
+        ->and(Tenant::count())->toBe($tenantsBefore);
+
+    $this->getJson("/api/v1/leases/{$lease->id}/occupants")->assertOk()
+        ->assertJsonPath('data.0.name', 'Spouse')
+        ->assertJsonMissing(['identity_document_number' => 'NID-12345']);
+
+    $document = $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$id}/document")
+        ->assertOk()->assertJsonPath('data.document_number', 'NID-12345');
+
+    expect(RenterAuditLog::where('event_type', 'occupant.document_viewed')->exists())->toBeTrue();
+
+    $this->putJson("/api/v1/leases/{$lease->id}/occupants/{$id}", ['name' => 'Updated Spouse'])
+        ->assertOk()->assertJsonPath('data.name', 'Updated Spouse');
+    $this->deleteJson("/api/v1/leases/{$lease->id}/occupants/{$id}")->assertOk();
+
+    expect(RenterAuditLog::whereIn('event_type', ['occupant.created', 'occupant.updated', 'occupant.deleted'])->count())->toBe(3);
+});
+
+it('manages guarantors with portal access off by default', function () {
+    $organization = Organization::factory()->create();
+    $property = Property::factory()->for($organization)->create();
+    $unit = Unit::factory()->for($property)->create();
+    $lease = Lease::factory()->for($unit)->create();
+    $this->withToken(participantsAdminToken($organization));
+
+    $created = $this->postJson("/api/v1/leases/{$lease->id}/guarantors", [
+        'name' => 'Parent', 'email' => 'parent@example.test',
+    ])->assertCreated()->assertJsonPath('data.portal_access', false);
+    $id = $created->json('data.id');
+
+    $this->getJson("/api/v1/leases/{$lease->id}/guarantors")->assertOk()->assertJsonPath('data.0.name', 'Parent');
+    $this->putJson("/api/v1/leases/{$lease->id}/guarantors/{$id}", ['portal_access' => true])
+        ->assertOk()->assertJsonPath('data.portal_access', true);
+    $this->deleteJson("/api/v1/leases/{$lease->id}/guarantors/{$id}")->assertOk();
+});
+
+it('rejects occupant ids from another lease', function () {
+    $organization = Organization::factory()->create();
+    $property = Property::factory()->for($organization)->create();
+    $unit = Unit::factory()->for($property)->create();
+    $lease = Lease::factory()->for($unit)->create();
+    $otherLease = Lease::factory()->for($unit)->create();
+    $occupant = LeaseOccupant::factory()->for($otherLease)->create();
+    $this->withToken(participantsAdminToken($organization));
+
+    $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}")->assertNotFound();
+});

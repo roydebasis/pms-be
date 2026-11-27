@@ -1,0 +1,9 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "bootstrap/cache",
+        "vendor",
+        "storage",
+        "docs/api/openapi"
+    ]
+}

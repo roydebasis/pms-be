@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Renter\AuthController;
+use App\Http\Controllers\Api\V1\Renter\BillingController;
+use App\Http\Controllers\Api\V1\Renter\DashboardController;
+use App\Http\Controllers\Api\V1\Renter\DocumentController;
+use App\Http\Controllers\Api\V1\Renter\InvitationController;
+use App\Http\Controllers\Api\V1\Renter\MaintenanceController;
+use App\Http\Controllers\Api\V1\Renter\NotificationController;
+use Illuminate\Support\Facades\Route;
+
+// Renter portal API — /api/v1/renter/*
+Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::get('/auth/verify/{tenant}', [AuthController::class, 'verify'])
+        ->middleware('signed')
+        ->name('renter.auth.verify');
+});
+
+Route::get('/documents/{document}/serve', [DocumentController::class, 'serve'])->name('renter.documents.serve');
+
+Route::middleware('auth:tenant')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/leases', [DashboardController::class, 'leases']);
+    Route::get('/payments', [BillingController::class, 'payments']);
+    Route::get('/leases/{lease}/ledger', [BillingController::class, 'ledger']);
+    Route::get('/leases/{lease}/documents', [DocumentController::class, 'index']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read']);
+    Route::get('/maintenance-requests', [MaintenanceController::class, 'index']);
+    Route::post('/maintenance-requests', [MaintenanceController::class, 'store']);
+    Route::post('/maintenance-requests/{maintenance_request}/comment', [MaintenanceController::class, 'comment']);
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download']);
+    Route::get('/invitations', [InvitationController::class, 'index']);
+    Route::get('/invitations/{renterInvitation}', [InvitationController::class, 'show']);
+    Route::post('/invitations/{renterInvitation}/accept', [InvitationController::class, 'accept']);
+    Route::post('/invitations/{renterInvitation}/decline', [InvitationController::class, 'decline']);
+});

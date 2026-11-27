@@ -1,0 +1,171 @@
+<style>
+#erd svg.erDiagram .divider path { stroke-opacity: 0.5; }
+#erd svg.erDiagram .row-rect-odd path,
+#erd svg.erDiagram .row-rect-odd rect,
+#erd svg.erDiagram .row-rect-even path,
+#erd svg.erDiagram .row-rect-even rect { stroke: none !important; }
+</style>
+<div id="erd"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const themeMode = document.documentElement.dataset.mode;
+const dark = themeMode ? themeMode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"anthropic-sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"anthropic-sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+const src = `erDiagram
+  ORGANIZATION ||--o{ USER : employs
+  ORGANIZATION ||--o{ PROPERTY : owns
+  ORGANIZATION ||--o{ LEASE : owns
+  ORGANIZATION ||--o{ ROLE : "scopes"
+  PROPERTY ||--o{ UNIT : contains
+  UNIT ||--o{ LEASE : "rented via"
+  LEASE ||--o{ LEASE_TENANT : includes
+  USER ||--o{ LEASE_TENANT : "is tenant on"
+  LEASE ||--o{ LEASE_RENT_REVISION : "rate history"
+  LEASE ||--o{ RENT_INCREMENT_PROPOSAL : "raises"
+  LEASE ||--o{ RENT_CHARGE : generates
+  RENT_CHARGE ||--o{ PAYMENT : "paid by"
+  UNIT ||--o{ MAINTENANCE_REQUEST : has
+  MAINTENANCE_REQUEST ||--o{ MAINTENANCE_REQUEST_COMMENT : has
+  ROLE ||--o{ MODEL_HAS_ROLE : "assigned via"
+  USER ||--o{ MODEL_HAS_ROLE : holds
+  ROLE ||--o{ ROLE_HAS_PERMISSION : grants
+  PERMISSION ||--o{ ROLE_HAS_PERMISSION : "granted by"
+  USER ||--o{ PERSONAL_ACCESS_TOKEN : owns
+
+  ORGANIZATION {
+    bigint id PK
+    string name
+    string subscription_status
+  }
+  USER {
+    bigint id PK
+    bigint organization_id FK
+    string email
+    bool is_platform_admin
+  }
+  PROPERTY {
+    bigint id PK
+    bigint organization_id FK
+    string name
+    string city
+  }
+  UNIT {
+    bigint id PK
+    bigint property_id FK
+    string unit_number
+    decimal base_rent
+    string status
+  }
+  LEASE {
+    bigint id PK
+    bigint unit_id FK
+    decimal monthly_rent
+    string rent_increment_mode
+    date next_increment_due_date
+    string status
+  }
+  LEASE_TENANT {
+    bigint lease_id FK
+    bigint user_id FK
+    bool is_primary
+  }
+  LEASE_RENT_REVISION {
+    bigint id PK
+    bigint lease_id FK
+    decimal monthly_rent
+    date effective_from
+    date effective_to
+  }
+  RENT_INCREMENT_PROPOSAL {
+    bigint id PK
+    bigint lease_id FK
+    decimal proposed_rent
+    decimal approved_rent
+    string status
+  }
+  RENT_CHARGE {
+    bigint id PK
+    bigint lease_id FK
+    date due_date
+    decimal amount_due
+    string status
+  }
+  PAYMENT {
+    bigint id PK
+    bigint rent_charge_id FK
+    bigint paid_by_user_id FK
+    decimal amount
+    string status
+  }
+  MAINTENANCE_REQUEST {
+    bigint id PK
+    bigint unit_id FK
+    string priority
+    string status
+  }
+  MAINTENANCE_REQUEST_COMMENT {
+    bigint id PK
+    bigint maintenance_request_id FK
+  }
+  ROLE {
+    bigint id PK
+    bigint organization_id FK
+    string name
+    bool is_system
+  }
+  PERMISSION {
+    bigint id PK
+    string name
+  }
+  MODEL_HAS_ROLE {
+    bigint role_id FK
+    bigint model_id FK
+  }
+  ROLE_HAS_PERMISSION {
+    bigint role_id FK
+    bigint permission_id FK
+  }
+  PERSONAL_ACCESS_TOKEN {
+    bigint id PK
+    bigint tokenable_id FK
+    string token
+  }
+`;
+const { svg } = await mermaid.render('erd-svg', src);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+document.querySelectorAll('#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>
