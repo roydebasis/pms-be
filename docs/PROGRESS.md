@@ -145,3 +145,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-28 | F-24…F-27 released: expenses, reports/exports, vacancy, payment proof; 125 tests / 479 assertions green |
 | 2026-11-28 | F-28…F-30 released: document categories/NID, audit trail, localization; 136 tests / 538 assertions green |
 | 2026-11-28 | F-31 released: SSLCommerz gateway + refunds; 144 tests / 585 assertions green |
+| 2026-11-28 | Fixed MySQL migration syntax: removed `after()` from two `CREATE TABLE` migrations (SQLite had masked it) |

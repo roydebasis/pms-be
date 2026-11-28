@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
             $table->foreignId('reported_by_user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('reported_by_tenant_id')->nullable()->after('reported_by_user_id')->constrained('tenants')->nullOnDelete();
+            $table->foreignId('reported_by_tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
             $table->foreignId('assigned_to_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('title');
             $table->text('description');

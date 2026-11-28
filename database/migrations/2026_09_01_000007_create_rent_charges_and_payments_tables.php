@@ -31,7 +31,7 @@ return new class extends Migration
             $table->foreignId('lease_id')->constrained()->cascadeOnDelete();
             $table->foreignId('rent_charge_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('paid_by_user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('paid_by_tenant_id')->nullable()->after('paid_by_user_id')->constrained('tenants')->nullOnDelete();
+            $table->foreignId('paid_by_tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
             $table->decimal('amount', 10, 2);
             $table->string('currency', 3)->default('BDT');
             $table->enum('method', ['card', 'ach', 'cash', 'check', 'bank_transfer', 'bkash', 'nagad', 'sslcommerz', 'other'])->default('card');
