@@ -4,9 +4,13 @@
 <body>
 <h1>Rent Invoice #{{ $charge->id }}</h1>
 <p>Organization: {{ $charge->lease->unit->property->name ?? '' }}</p>
-<p>Period: {{ $charge->period_start?->toDateString() }} – {{ $charge->period_end?->toDateString() }}</p>
-<p>Due date: {{ $charge->due_date?->toDateString() }}</p>
-<p>Amount due: {{ $charge->amount_due }} {{ config('localization.currency', 'BDT') }}</p>
+<p>Period: {{ app(\App\Modules\Localization\Money::class)->uiDate($charge->period_start) }} – {{ app(\App\Modules\Localization\Money::class)->uiDate($charge->period_end) }}</p>
+<p>Due date: {{ app(\App\Modules\Localization\Money::class)->uiDate($charge->due_date) }}</p>
+<p>Amount due: {{ $charge->amount_due }} {{ $charge->currency }}</p>
+@if((float) $charge->vat_amount > 0)
+<p>VAT ({{ $charge->vat_rate }}%): {{ $charge->vat_amount }} {{ $charge->currency }}</p>
+<p>Total: {{ (float) $charge->amount_due + (float) $charge->vat_amount }} {{ $charge->currency }}</p>
+@endif
 <p>Amount paid: {{ $charge->amount_paid }}</p>
 <p>Status: {{ $charge->status }}</p>
 </body>

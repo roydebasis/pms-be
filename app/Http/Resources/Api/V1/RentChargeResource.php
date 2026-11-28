@@ -25,6 +25,10 @@ class RentChargeResource extends JsonResource
             'due_date' => $charge->due_date?->toDateString(),
             'amount_due' => (string) $charge->amount_due,
             'amount_paid' => (string) $charge->amount_paid,
+            'currency' => $charge->currency,
+            'vat_rate' => (string) $charge->vat_rate,
+            'vat_amount' => (string) $charge->vat_amount,
+            'total_due' => (string) ((float) $charge->amount_due + (float) $charge->vat_amount),
             'late_fee_applied' => (string) $charge->late_fee_applied,
             'status' => $charge->status,
         ];

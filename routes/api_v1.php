@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditEventController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\DocumentCategoryController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\GuarantorController;
@@ -17,11 +19,13 @@ use App\Http\Controllers\Api\V1\OrganizationRenterController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentProofController;
 use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\PropertyDocumentController;
 use App\Http\Controllers\Api\V1\RentChargeController;
 use App\Http\Controllers\Api\V1\RenterInvitationController;
 use App\Http\Controllers\Api\V1\RentIncrementProposalController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\TenantDocumentController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
@@ -44,6 +48,10 @@ Route::get('/expenses/{expense}/receipt/serve', [ExpenseController::class, 'serv
     ->name('expenses.receipt.serve');
 Route::get('/payment-proofs/{proof}/serve', [PaymentProofController::class, 'serve'])
     ->name('payments.proof.serve');
+Route::get('/tenant-documents/{document}/serve', [TenantDocumentController::class, 'serve'])
+    ->name('staff.tenant-documents.serve');
+Route::get('/property-documents/{document}/serve', [PropertyDocumentController::class, 'serve'])
+    ->name('staff.property-documents.serve');
 
 /**
  * Protected routes
@@ -51,7 +59,15 @@ Route::get('/payment-proofs/{proof}/serve', [PaymentProofController::class, 'ser
 Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group(function () {
     Route::post('/organizations/{organization}/activate', ActivateOrganizationController::class);
     Route::apiResource('organizations.renters', OrganizationRenterController::class);
+    Route::get('/document-categories', DocumentCategoryController::class);
+    Route::get('/audit-events', [AuditEventController::class, 'index']);
+    Route::get('/organizations/{organization}/renters/{renter}/documents', [TenantDocumentController::class, 'index']);
+    Route::post('/organizations/{organization}/renters/{renter}/documents', [TenantDocumentController::class, 'store']);
+    Route::get('/organizations/{organization}/renters/{renter}/documents/{document}/download', [TenantDocumentController::class, 'download']);
     Route::apiResource('properties', PropertyController::class);
+    Route::get('/properties/{property}/documents', [PropertyDocumentController::class, 'index']);
+    Route::post('/properties/{property}/documents', [PropertyDocumentController::class, 'store']);
+    Route::get('/properties/{property}/documents/{document}/download', [PropertyDocumentController::class, 'download']);
     Route::get('/units/vacant', [UnitController::class, 'vacant']);
     Route::apiResource('properties.units', UnitController::class)->shallow();
     Route::apiResource('leases', LeaseController::class);

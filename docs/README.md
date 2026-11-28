@@ -1,6 +1,6 @@
 # Zoniq / PropManage — Specification Documentation
 
-> **Status: F-00…F-27 implemented; F-28 onward planned.**
+> **Status: F-00…F-30 implemented and released — no planned features remain.**
 > This suite began as a specification derived from `zoniq_erd.html` and the
 > Laravel scaffold. It is now kept in parity with the implementation; residual
 > ERD/code discrepancies remain recorded in

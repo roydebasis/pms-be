@@ -16,6 +16,7 @@ Soft-deleted tables carry `deleted_at` (nullable timestamp). `timestamps()` adds
 | Maintenance | `maintenance_requests`, `maintenance_request_attachments`, `maintenance_request_comments` |
 | Expenses / reports | `expenses` |
 | Payment proof | `payment_proofs` |
+| Audit | `audit_events` |
 | RBAC (Spatie) | `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` |
 | Framework | `notifications`, `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` |
 
@@ -238,6 +239,15 @@ and `(lease_id, tenant_id)`.
   nullable `floor` and nullable `vacant_since`, plus index
   `(organization_id, status, vacant_since)`. Existing vacant units were
   backfilled with `created_at`.
+- `organization_renters.nid` is optional and hidden from all API serialization;
+  `documents` gains nullable `organization_renter_id` and `property_id` with
+  category-scoped indexes.
+- `audit_events` is append-only: nullable `organization_id`, `actor_type`,
+  `actor_id`, `entity_type`, `entity_id`, `action`, JSON `before`/`after`, `ip`,
+  `user_agent`, `created_at`; indexes on `(organization_id, created_at)`,
+  `(organization_id, entity_type, entity_id)` and `(actor_type, actor_id)`.
+- `rent_charges` gains `currency` (default `BDT`), `vat_rate` and `vat_amount`
+  (both default `0`); balances include VAT and never mix currencies.
 
 ### 4.3 `lease_rent_revisions` — `…000009_create_lease_rent_revisions_table.php`
 

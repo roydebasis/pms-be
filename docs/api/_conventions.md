@@ -27,8 +27,13 @@ A token must never work on another surface.
 ## Rules
 
 - snake_case JSON keys; integers for ids; ids are selectors, never authority.
-- Money = decimal string with 2 digits; currency default `BDT`.
-- Dates `YYYY-MM-DD`; timestamps ISO-8601 with offset.
+- Money = decimal string with 2 digits; currency default `BDT` (F-30). An
+  organization may override it via `settings.currency` (3 uppercase letters).
+  Rent charges carry `currency`, `vat_rate`, `vat_amount` and `total_due`;
+  VAT is zero by default and a balance never mixes currencies.
+- Dates `YYYY-MM-DD`; timestamps ISO-8601 with offset. UI formatting uses
+  `localization.date_format` (`d M Y`) but never changes API values.
+  `localization.sms.enabled` is a disabled seam; no SMS gateway is called.
 - Enums use exact lowercase strings from the endpoint doc.
 - Pagination (F-23): every list endpoint accepts `?page=` (1-based) and returns
   `data` as the **item array** plus top-level `meta` (`current_page`,

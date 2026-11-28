@@ -21,6 +21,7 @@ class UpdateOrganizationRenterRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255'],
             'phone' => ['sometimes', 'required', 'string', 'max:255'],
+            'nid' => ['nullable', 'string', 'max:64'],
             'emergency_contact' => ['nullable', 'string', 'max:255'],
         ];
     }

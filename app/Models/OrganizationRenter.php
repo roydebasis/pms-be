@@ -22,11 +22,11 @@ class OrganizationRenter extends Model
     use BelongsToOrganization, HasFactory;
 
     protected $fillable = [
-        'organization_id', 'name', 'email', 'phone', 'emergency_contact', 'status',
+        'organization_id', 'name', 'email', 'phone', 'nid', 'emergency_contact', 'status',
     ];
 
     protected $hidden = [
-        'email_normalized',
+        'email_normalized', 'nid',
     ];
 
     protected $casts = [

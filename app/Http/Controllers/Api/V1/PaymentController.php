@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\StorePaymentRequest;
 use App\Http\Resources\Api\V1\PaymentResource;
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Modules\Localization\Money;
 use App\Shared\ApiResponse;
 use App\Shared\Contracts\PaymentGateway;
 use Illuminate\Http\JsonResponse;
@@ -42,7 +43,8 @@ class PaymentController extends Controller
             'paid_by_tenant_id' => ['required_without:paid_by_user_id', 'exists:tenants,id'],
         ]);
 
-        $currency = $data['currency'] ?? config('localization.currency', 'BDT');
+        $organizationId = Lease::findOrFail($data['lease_id'])->organization_id;
+        $currency = $data['currency'] ?? app(Money::class)->currencyFor($organizationId);
         $intent = $gateway->createIntent((int) round($data['amount'] * 100), $currency, [
             'lease_id' => $data['lease_id'],
             'rent_charge_id' => $data['rent_charge_id'] ?? '',
@@ -62,7 +64,7 @@ class PaymentController extends Controller
 
         $data = $request->validated();
         $data['organization_id'] = Lease::findOrFail($data['lease_id'])->organization_id;
-        $data['currency'] ??= config('localization.currency', 'BDT');
+        $data['currency'] ??= app(Money::class)->currencyFor($data['organization_id']);
         $reference = $data['reference'] ?? null;
         unset($data['reference']);
 

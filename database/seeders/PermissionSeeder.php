@@ -24,7 +24,7 @@ class PermissionSeeder extends Seeder
         'maintenance_requests.assign',
         'rent_increment_proposals.view', 'rent_increment_proposals.review',
         'expenses.view', 'expenses.create', 'expenses.update', 'expenses.delete',
-        'reports.view', 'reports.export',
+        'reports.view', 'reports.export', 'audit.view',
         'roles.view', 'roles.manage',
         'users.view', 'users.invite', 'users.update', 'users.delete',
     ];

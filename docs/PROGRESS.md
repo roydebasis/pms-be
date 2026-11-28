@@ -9,13 +9,13 @@
 
 ## 1. Current phase
 
-**F-27 released. Awaiting confirmation for the next feature.**
+**F-30 released — all planned features F-00…F-30 are complete.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-27 on 2026-11-28.
-- Next: F-28 (document categories & tenant NID) requires `proceed with F-28`.
+  F-22…F-30 on 2026-11-28.
+- No planned feature remains. Future work requires a new product decision.
 
 ---
 
@@ -51,9 +51,9 @@
 | F-25 | Reports & exports | **Released 2026-11-28** | Three aggregates + CSV/XLSX with permission gates |
 | F-26 | Unit types, floor, vacancy | **Released 2026-11-28** | Type/floor columns, duration, vacant endpoint, audit |
 | F-27 | Payment methods & proof | **Released 2026-11-28** | Config catalogue, reference, signed proof with recheck |
-| F-28 | Document categories & tenant NID | Planned (R6) | SD-2.1, SD-11.1 |
-| F-29 | General audit & timeline | Planned (R6) | SD-15.1 |
-| F-30 | Localization & BD defaults | Planned (R6) | AD-12 |
+| F-28 | Document categories & tenant NID | **Released 2026-11-28** | Categories, hidden NID, scoped docs, rechecked URLs |
+| F-29 | General audit & timeline | **Released 2026-11-28** | Append-only events, redaction, staff/renter timelines, pruning |
+| F-30 | Localization & BD defaults | **Released 2026-11-28** | BDT default, per-org override, VAT, ISO dates, currency-safe balances |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -105,7 +105,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 125 passed / 479 assertions (2026-11-28) |
+| `php artisan test --compact` | 136 passed / 538 assertions (2026-11-28) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -142,3 +142,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-28 | F-22 released: notification centre + reminders; 110 tests / 377 assertions green |
 | 2026-11-28 | F-23 released: hardening & release readiness; 113 tests / 393 assertions green |
 | 2026-11-28 | F-24…F-27 released: expenses, reports/exports, vacancy, payment proof; 125 tests / 479 assertions green |
+| 2026-11-28 | F-28…F-30 released: document categories/NID, audit trail, localization; 136 tests / 538 assertions green |

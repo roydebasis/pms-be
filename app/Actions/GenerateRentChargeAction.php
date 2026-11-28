@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Lease;
 use App\Models\RentCharge;
+use App\Modules\Localization\Money;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -39,13 +40,19 @@ class GenerateRentChargeAction
             ? $rateForPeriod
             : round(($rateForPeriod / $daysInMonth) * $daysBilled, 2);
 
+        $money = app(Money::class);
+        $vat = $money->vat($amountDue, $lease->organization_id);
+
         return RentCharge::create([
             'organization_id' => $lease->organization_id,
             'lease_id' => $lease->id,
             'period_start' => $periodStart,
             'period_end' => $periodEnd,
             'due_date' => $periodStart->copy()->day(min($lease->rent_due_day, $periodStart->daysInMonth)),
-            'amount_due' => $amountDue,
+            'amount_due' => $money->format($amountDue),
+            'currency' => $money->currencyFor($lease->organization_id),
+            'vat_rate' => $vat['rate'],
+            'vat_amount' => $vat['amount'],
             'status' => 'pending',
         ]);
     }

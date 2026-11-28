@@ -10,6 +10,7 @@ Schedule::command('renter:expire-invitations')->hourly();
 Schedule::command('support:expire-grants')->hourly();
 Schedule::command('reminders:rent-due')->dailyAt('08:00');
 Schedule::command('reminders:lease-expiry')->dailyAt('08:30');
+Schedule::command('audit:prune')->dailyAt('03:00');
 Schedule::command('rent:post-late-fees')->daily();
 Schedule::command('rent:generate-charges')->monthlyOn(
     (int) config('billing.invoice.day_of_month', 1),

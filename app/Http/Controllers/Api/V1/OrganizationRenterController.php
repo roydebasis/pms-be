@@ -98,7 +98,9 @@ class OrganizationRenterController extends Controller
 
     private function assertOrganization(Organization $organization): void
     {
-        abort_unless(auth()->user()?->organization_id === $organization->id, 404);
+        $user = auth()->user();
+        abort_unless($user !== null && $user->memberships()->active()
+            ->where('organization_id', $organization->id)->exists(), 404);
     }
 
     private function assertWithinOrganization(Organization $organization, OrganizationRenter $renter): void

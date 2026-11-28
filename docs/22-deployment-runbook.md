@@ -46,7 +46,8 @@ Demo seed data (`php artisan db:seed`) is optional and must never be used in pro
   ```
 - Scheduled commands: `renter:expire-invitations` (hourly),
   `support:expire-grants` (hourly), `reminders:rent-due` (daily 08:00),
-  `reminders:lease-expiry` (daily 08:30), plus rent/invoice jobs from earlier releases.
+  `reminders:lease-expiry` (daily 08:30), `audit:prune` (daily 03:00), plus
+  rent/invoice jobs from earlier releases.
 - `Model::preventLazyLoading()` is enabled outside production. In production it
   is off; N+1 regressions are caught by CI instead.
 

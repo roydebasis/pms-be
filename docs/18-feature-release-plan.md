@@ -430,7 +430,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | Architecture decisions AD-01…AD-16 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 125 tests, 479 assertions, all passing (2026-11-28) |
+| Full suite at last run | 136 tests, 538 assertions, all passing (2026-11-28) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |
@@ -460,5 +460,8 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-25 | **Released 2026-11-28** — reports & CSV/XLSX exports; review `APPROVED` |
 | F-26 | **Released 2026-11-28** — unit types, floor & vacancy; review `APPROVED` |
 | F-27 | **Released 2026-11-28** — payment methods & proof; review `APPROVED` |
-| F-28…F-30 | Planned; not started; per-feature confirmation required |
+| F-28 | **Released 2026-11-28** — document categories & tenant NID; review `APPROVED` |
+| F-29 | **Released 2026-11-28** — audit trail & timelines; review `APPROVED` |
+| F-30 | **Released 2026-11-28** — localization & BD defaults; review `APPROVED` |
+| **F-00…F-30** | **All released; no planned features remain.** |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

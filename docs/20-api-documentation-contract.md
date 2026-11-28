@@ -165,6 +165,8 @@ Accept: application/json
 | Invoice send state | `delivery_status` = `not_sent` / `sent` / `failed`, separate from charge money status (AD-14) |
 | Payment methods | `card`, `ach`, `cash`, `check`, `bank_transfer`, `bkash`, `nagad`, `other` (F-27) |
 | Exports | CSV and Excel use the same filters and permissions as the JSON report; documented content types |
+| Money (AD-12 / F-30) | decimal strings with 2 digits; default currency `BDT`; per-org override `organizations.settings.currency`; rent charges include `currency`, `vat_rate`, `vat_amount`, `total_due`; VAT zero unless enabled; balances never mix currencies |
+| Dates (AD-12 / F-30) | API `YYYY-MM-DD` / ISO-8601 timestamps; UI uses `localization.date_format` (`d M Y`); `localization.sms.enabled` stays a disabled seam |
 | Enums | exact lowercase strings as in the enum cases — document every allowed value in the endpoint file |
 | Pagination | F-23: `?page=` (1-based); `per_page` fixed at 20 in v1. `data` is the item array; `meta` has `current_page`, `last_page`, `per_page`, `total`; `links` has `first`, `last`, `prev`, `next` |
 | Filtering | query params only; unknown org/lease ids return an empty page, never data from another scope |

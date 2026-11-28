@@ -9,6 +9,7 @@ use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\RentCharge;
 use App\Models\Tenant;
+use App\Modules\Localization\Money;
 use App\Shared\ApiResponse;
 use App\Shared\Authorization\LeaseVisibility;
 use Illuminate\Http\JsonResponse;
@@ -37,10 +38,15 @@ class BillingController extends Controller
         $tenant = $request->user('tenant');
         abort_unless(LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->where('id', $lease->id)->exists(), 404);
 
-        $charges = RentCharge::where('lease_id', $lease->id)->orderBy('due_date')->get();
+        $currency = app(Money::class)->currencyFor($lease->organization_id);
+        $charges = RentCharge::where('lease_id', $lease->id)
+            ->where('currency', $currency)
+            ->orderBy('due_date')
+            ->get();
         $balanceDue = $charges->sum(fn (RentCharge $charge) => max(0, (float) $charge->amount_due - (float) $charge->amount_paid));
 
         return ApiResponse::success([
+            'currency' => $currency,
             'balance_due' => number_format($balanceDue, 2, '.', ''),
             'charges' => RentChargeResource::collection($charges),
         ]);

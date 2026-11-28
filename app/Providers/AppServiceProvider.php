@@ -2,8 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Expense;
+use App\Models\OrganizationRenter;
+use App\Models\Payment;
 use App\Models\PlatformAdmin;
+use App\Models\Unit;
 use App\Models\User;
+use App\Modules\Audit\AuditRecorder;
 use App\Modules\Billing\StripePaymentGateway;
 use App\Shared\Authorization\PlatformAbilities;
 use App\Shared\Contracts\PaymentGateway;
@@ -36,5 +41,15 @@ class AppServiceProvider extends ServiceProvider
         // F-25: reports are gated by permissions, not by a report model.
         Gate::define('reports.view', fn (User $user): bool => $user->hasPermissionTo('reports.view', 'web'));
         Gate::define('reports.export', fn (User $user): bool => $user->hasPermissionTo('reports.export', 'web'));
+        Gate::define('audit.view', fn (User $user): bool => $user->hasPermissionTo('audit.view', 'web'));
+
+        // F-29: model changes on audited aggregates go to the append-only trail.
+        foreach ([Expense::class, Unit::class, OrganizationRenter::class, Payment::class] as $modelClass) {
+            foreach (['created', 'updated', 'deleted'] as $action) {
+                $modelClass::{$action}(function (Model $model) use ($action): void {
+                    app(AuditRecorder::class)->recordModel($model, $action);
+                });
+            }
+        }
     }
 }
