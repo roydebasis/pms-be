@@ -23,7 +23,7 @@ return new class extends Migration
             $table->timestamp('revoked_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['organization_id', 'lease_id', 'organization_renter_id']);
+            $table->unique(['organization_id', 'lease_id', 'organization_renter_id'], 'lease_renters_membership_unique');
             $table->index(['organization_id', 'lease_id']);
             $table->index(['organization_renter_id', 'tenancy_access_status']);
         });
