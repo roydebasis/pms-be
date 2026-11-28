@@ -15,6 +15,7 @@ return [
         'properties.view', 'units.view', 'leases.view',
         'rent_charges.view', 'payments.view',
         'maintenance_requests.view', 'rent_increment_proposals.view',
+        'expenses.view', 'reports.view',
     ],
 
     'edit_financials' => [
@@ -25,6 +26,7 @@ return [
         'maintenance_requests.view', 'maintenance_requests.create',
         'maintenance_requests.update', 'maintenance_requests.assign',
         'rent_increment_proposals.view', 'rent_increment_proposals.review',
+        'expenses.view', 'expenses.create', 'expenses.update', 'reports.view', 'reports.export',
     ],
 
     'full_access' => [
@@ -35,6 +37,8 @@ return [
         'maintenance_requests.view', 'maintenance_requests.create',
         'maintenance_requests.update', 'maintenance_requests.assign',
         'rent_increment_proposals.view', 'rent_increment_proposals.review',
+        'expenses.view', 'expenses.create', 'expenses.update', 'expenses.delete',
+        'reports.view', 'reports.export',
         'roles.view', 'roles.manage',
         'users.view', 'users.invite', 'users.update', 'users.delete',
     ],

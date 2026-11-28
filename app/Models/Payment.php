@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 class Payment extends Model
@@ -60,6 +61,12 @@ class Payment extends Model
     public function rentCharge(): BelongsTo
     {
         return $this->belongsTo(RentCharge::class);
+    }
+
+    /** @return HasMany<PaymentProof> */
+    public function proofs(): HasMany
+    {
+        return $this->hasMany(PaymentProof::class);
     }
 
     /**

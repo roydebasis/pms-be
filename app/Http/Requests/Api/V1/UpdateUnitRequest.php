@@ -29,6 +29,8 @@ class UpdateUnitRequest extends FormRequest
                     ->where(fn ($query) => $query->where('property_id', $unit?->property_id))
                     ->ignore($unit?->id),
             ],
+            'type' => ['sometimes', 'required', 'in:flat,shop,office,other'],
+            'floor' => ['nullable', 'string', 'max:20'],
             'bedrooms' => ['sometimes', 'required', 'integer', 'min:0'],
             'bathrooms' => ['sometimes', 'required', 'numeric', 'min:0'],
             'square_feet' => ['nullable', 'integer', 'min:0'],

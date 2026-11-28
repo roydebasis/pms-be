@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\GuarantorController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\MaintenanceRequestController;
@@ -14,10 +15,12 @@ use App\Http\Controllers\Api\V1\OccupantController;
 use App\Http\Controllers\Api\V1\Organization\ActivateOrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationRenterController;
 use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentProofController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RentChargeController;
 use App\Http\Controllers\Api\V1\RenterInvitationController;
 use App\Http\Controllers\Api\V1\RentIncrementProposalController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -37,6 +40,11 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', LogoutController::class);
     });
 });
+Route::get('/expenses/{expense}/receipt/serve', [ExpenseController::class, 'serveReceipt'])
+    ->name('expenses.receipt.serve');
+Route::get('/payment-proofs/{proof}/serve', [PaymentProofController::class, 'serve'])
+    ->name('payments.proof.serve');
+
 /**
  * Protected routes
  */
@@ -44,6 +52,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::post('/organizations/{organization}/activate', ActivateOrganizationController::class);
     Route::apiResource('organizations.renters', OrganizationRenterController::class);
     Route::apiResource('properties', PropertyController::class);
+    Route::get('/units/vacant', [UnitController::class, 'vacant']);
     Route::apiResource('properties.units', UnitController::class)->shallow();
     Route::apiResource('leases', LeaseController::class);
     Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
@@ -66,12 +75,24 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::patch('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'update']);
     Route::delete('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'destroy']);
 
+    Route::get('/reports/monthly-income', [ReportController::class, 'monthlyIncome']);
+    Route::get('/reports/property-income', [ReportController::class, 'propertyIncome']);
+    Route::get('/reports/income-vs-expense', [ReportController::class, 'incomeVsExpense']);
+    Route::get('/reports/export', [ReportController::class, 'export']);
+
+    Route::apiResource('expenses', ExpenseController::class);
+    Route::post('/expenses/{expense}/receipt', [ExpenseController::class, 'uploadReceipt']);
+    Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt']);
+
     Route::apiResource('maintenance-requests', MaintenanceRequestController::class);
     Route::post('/maintenance-requests/{maintenance_request}/comment', [MaintenanceRequestController::class, 'comment']);
 
     Route::post('/payments/intent', [PaymentController::class, 'createIntent']);
     Route::post('/payments', [PaymentController::class, 'store']);
     Route::get('/payments', [PaymentController::class, 'index']);
+    Route::get('/payment-methods', [PaymentProofController::class, 'methods']);
+    Route::post('/payments/{payment}/proof', [PaymentProofController::class, 'store']);
+    Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'show']);
 
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);

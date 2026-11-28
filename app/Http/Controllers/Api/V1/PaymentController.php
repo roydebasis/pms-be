@@ -63,6 +63,12 @@ class PaymentController extends Controller
         $data = $request->validated();
         $data['organization_id'] = Lease::findOrFail($data['lease_id'])->organization_id;
         $data['currency'] ??= config('localization.currency', 'BDT');
+        $reference = $data['reference'] ?? null;
+        unset($data['reference']);
+
+        if ($reference !== null) {
+            $data['meta'] = array_merge((array) ($data['meta'] ?? []), ['reference' => $reference]);
+        }
 
         $payment = $action->execute($data);
 

@@ -9,13 +9,13 @@
 
 ## 1. Current phase
 
-**F-23 released. Awaiting confirmation for the next feature.**
+**F-27 released. Awaiting confirmation for the next feature.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-23 on 2026-11-28.
-- Next: F-24 (expense management) requires `proceed with F-24`.
+  F-22…F-27 on 2026-11-28.
+- Next: F-28 (document categories & tenant NID) requires `proceed with F-28`.
 
 ---
 
@@ -47,10 +47,10 @@
 | F-21 | Support staff & grants | **Released 2026-11-27** | Grant CRUD/revoke, scoped visibility, expiry audit |
 | F-22 | Notification centre & reminders | **Released 2026-11-28** | Staff/renter centres + scheduled reminders |
 | F-23 | Hardening & release readiness | **Released 2026-11-28** | View dropped, pagination envelope, indexes, query-count + cross-org tests, docs/ERD/runbook |
-| F-24 | Expense management | Planned (R6) | SD-9.1 |
-| F-25 | Reports & exports | Planned (R6) | SD-8.2, SD-14.1 |
-| F-26 | Unit types, floor, vacancy | Planned (R6) | SD-1.1, SD-10.1 |
-| F-27 | Payment methods & proof | Planned (R6) | SD-5.1 |
+| F-24 | Expense management | **Released 2026-11-28** | CRUD, categories, private receipts, scoped audit |
+| F-25 | Reports & exports | **Released 2026-11-28** | Three aggregates + CSV/XLSX with permission gates |
+| F-26 | Unit types, floor, vacancy | **Released 2026-11-28** | Type/floor columns, duration, vacant endpoint, audit |
+| F-27 | Payment methods & proof | **Released 2026-11-28** | Config catalogue, reference, signed proof with recheck |
 | F-28 | Document categories & tenant NID | Planned (R6) | SD-2.1, SD-11.1 |
 | F-29 | General audit & timeline | Planned (R6) | SD-15.1 |
 | F-30 | Localization & BD defaults | Planned (R6) | AD-12 |
@@ -105,7 +105,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 113 passed / 393 assertions (2026-11-28) |
+| `php artisan test --compact` | 125 passed / 479 assertions (2026-11-28) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -141,3 +141,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-27 | F-21 released: support grants + expiry audit; 107 tests / 366 assertions green |
 | 2026-11-28 | F-22 released: notification centre + reminders; 110 tests / 377 assertions green |
 | 2026-11-28 | F-23 released: hardening & release readiness; 113 tests / 393 assertions green |
+| 2026-11-28 | F-24…F-27 released: expenses, reports/exports, vacancy, payment proof; 125 tests / 479 assertions green |

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Renter\DocumentController;
 use App\Http\Controllers\Api\V1\Renter\InvitationController;
 use App\Http\Controllers\Api\V1\Renter\MaintenanceController;
 use App\Http\Controllers\Api\V1\Renter\NotificationController;
+use App\Http\Controllers\Api\V1\Renter\PaymentProofController;
 use Illuminate\Support\Facades\Route;
 
 // Renter portal API — /api/v1/renter/*
@@ -18,11 +19,16 @@ Route::middleware('throttle:6,1')->group(function () {
 });
 
 Route::get('/documents/{document}/serve', [DocumentController::class, 'serve'])->name('renter.documents.serve');
+Route::get('/payment-proofs/{proof}/serve', [PaymentProofController::class, 'serve'])
+    ->name('renter.payments.proof.serve');
 
 Route::middleware('auth:tenant')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/leases', [DashboardController::class, 'leases']);
     Route::get('/payments', [BillingController::class, 'payments']);
+    Route::get('/payment-methods', [PaymentProofController::class, 'methods']);
+    Route::post('/payments/{payment}/proof', [PaymentProofController::class, 'store']);
+    Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'show']);
     Route::get('/leases/{lease}/ledger', [BillingController::class, 'ledger']);
     Route::get('/leases/{lease}/documents', [DocumentController::class, 'index']);
     Route::get('/notifications', [NotificationController::class, 'index']);

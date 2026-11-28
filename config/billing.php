@@ -23,4 +23,28 @@ return [
         'proposal_lead_days' => 7,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Payment methods (F-27)
+    |--------------------------------------------------------------------------
+    | The catalogue drives both validation and the public method endpoint.
+    */
+
+    'payment_methods' => [
+        'cash' => 'Cash',
+        'bank_transfer' => 'Bank transfer',
+        'bkash' => 'bKash',
+        'nagad' => 'Nagad',
+        'card' => 'Card',
+        'ach' => 'ACH',
+        'check' => 'Check',
+        'other' => 'Other',
+    ],
+
+    'payment_proof' => [
+        'mimes' => 'pdf,jpg,jpeg,png',
+        'max_kilobytes' => 10240,
+        'signed_url_ttl_minutes' => 10,
+    ],
+
 ];

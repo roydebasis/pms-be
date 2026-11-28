@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UnitType;
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,9 +15,42 @@ class Unit extends Model
     use BelongsToOrganization, HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'organization_id', 'property_id', 'unit_number', 'bedrooms',
-        'bathrooms', 'square_feet', 'base_rent', 'status',
+        'organization_id', 'property_id', 'unit_number', 'type', 'floor', 'bedrooms',
+        'bathrooms', 'square_feet', 'base_rent', 'status', 'vacant_since',
     ];
+
+    protected $casts = [
+        'type' => UnitType::class,
+        'vacant_since' => 'datetime',
+    ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $unit): void {
+            if (! $unit->isDirty('status')) {
+                return;
+            }
+
+            if ($unit->status === 'occupied') {
+                $unit->vacant_since = null;
+
+                return;
+            }
+
+            if ($unit->status === 'vacant' && $unit->vacant_since === null) {
+                $unit->vacant_since = now();
+            }
+        });
+    }
+
+    public function vacancyDurationDays(): int
+    {
+        if ($this->status !== 'vacant' || $this->vacant_since === null) {
+            return 0;
+        }
+
+        return (int) $this->vacant_since->diffInDays(now());
+    }
 
     public function property(): BelongsTo
     {

@@ -27,6 +27,8 @@ class StoreUnitRequest extends FormRequest
                 'required', 'string', 'max:50',
                 Rule::unique('units', 'unit_number')->where(fn ($query) => $query->where('property_id', $propertyId)),
             ],
+            'type' => ['sometimes', 'in:flat,shop,office,other'],
+            'floor' => ['nullable', 'string', 'max:20'],
             'bedrooms' => ['required', 'integer', 'min:0'],
             'bathrooms' => ['required', 'numeric', 'min:0'],
             'square_feet' => ['nullable', 'integer', 'min:0'],

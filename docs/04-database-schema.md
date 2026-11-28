@@ -14,6 +14,8 @@ Soft-deleted tables carry `deleted_at` (nullable timestamp). `timestamps()` adds
 | Property hierarchy | `properties`, `units` |
 | Leasing & rent | `leases`, `lease_renters`, `lease_rent_revisions`, `rent_increment_proposals`, `rent_charges`, `payments` |
 | Maintenance | `maintenance_requests`, `maintenance_request_attachments`, `maintenance_request_comments` |
+| Expenses / reports | `expenses` |
+| Payment proof | `payment_proofs` |
 | RBAC (Spatie) | `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` |
 | Framework | `notifications`, `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` |
 
@@ -219,6 +221,23 @@ and `(lease_id, tenant_id)`.
 > view after `tenant_id` was added to `lease_renters`
 > (`2026_11_28_045730`). The legacy table is retained for history only;
 > all reads and writes use `lease_renters`. No dual writes.
+
+### 4.2.1 R6 additions (F-24…F-27)
+
+- `expenses`: `organization_id`, `property_id` (both cascade), `category`
+  (`maintenance`/`utilities`/`repairs`/`other`), `amount`, `spent_at`,
+  `vendor`, `note`, private `receipt_path`; indexes on
+  `(organization_id, category)`, `(organization_id, spent_at)`,
+  `(property_id, spent_at)`.
+- `payment_proofs`: `organization_id`, `payment_id`, `lease_id` (cascade),
+  nullable `uploaded_by_user_id` / `uploaded_by_tenant_id` (null on delete),
+  private `path`, `original_name`, `mime`, `size`; indexes on
+  `(organization_id, payment_id)` and `payment_id`. Storage paths are never
+  serialized to API responses.
+- `units` gains `type` (`flat`/`shop`/`office`/`other`, default `flat`),
+  nullable `floor` and nullable `vacant_since`, plus index
+  `(organization_id, status, vacant_since)`. Existing vacant units were
+  backfilled with `created_at`.
 
 ### 4.3 `lease_rent_revisions` — `…000009_create_lease_rent_revisions_table.php`
 

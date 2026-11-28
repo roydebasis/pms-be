@@ -21,11 +21,15 @@ class UnitResource extends JsonResource
             'id' => $unit->id,
             'property_id' => $unit->property_id,
             'unit_number' => $unit->unit_number,
+            'type' => $unit->type?->value,
+            'floor' => $unit->floor,
             'bedrooms' => $unit->bedrooms,
             'bathrooms' => $unit->bathrooms,
             'square_feet' => $unit->square_feet,
             'base_rent' => (string) $unit->base_rent,
             'status' => $unit->status,
+            'vacant_since' => $unit->vacant_since?->toISOString(),
+            'vacancy_duration_days' => $unit->vacancyDurationDays(),
         ];
     }
 }

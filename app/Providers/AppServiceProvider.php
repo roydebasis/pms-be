@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\PlatformAdmin;
+use App\Models\User;
 use App\Modules\Billing\StripePaymentGateway;
 use App\Shared\Authorization\PlatformAbilities;
 use App\Shared\Contracts\PaymentGateway;
@@ -31,5 +32,9 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($ability, fn ($user): bool => $user instanceof PlatformAdmin
                 && $user->hasPlatformAbility($ability));
         }
+
+        // F-25: reports are gated by permissions, not by a report model.
+        Gate::define('reports.view', fn (User $user): bool => $user->hasPermissionTo('reports.view', 'web'));
+        Gate::define('reports.export', fn (User $user): bool => $user->hasPermissionTo('reports.export', 'web'));
     }
 }
