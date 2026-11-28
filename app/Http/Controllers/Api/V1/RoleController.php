@@ -25,9 +25,10 @@ class RoleController extends Controller
         $roles = Role::where('organization_id', $context->current()->organizationId)
             ->with('permissions:id,name')
             ->orderBy('id')
-            ->get();
+            ->paginate(20)
+            ->through(fn (Role $role): RoleResource => new RoleResource($role));
 
-        return ApiResponse::success(RoleResource::collection($roles));
+        return ApiResponse::paginated($roles);
     }
 
     // Full catalog, so the UI can render checkboxes when building/editing a role.

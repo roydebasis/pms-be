@@ -9,12 +9,13 @@
 
 ## 1. Current phase
 
-**F-22 released. Awaiting confirmation for the next feature.**
+**F-23 released. Awaiting confirmation for the next feature.**
 
-- Spec suite: docs 01–21 complete; source-document audit closed.
+- Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
-- F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27; F-22 on 2026-11-28.
-- Next: F-23 (hardening & release readiness) requires `proceed with F-23`.
+- F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
+  F-22…F-23 on 2026-11-28.
+- Next: F-24 (expense management) requires `proceed with F-24`.
 
 ---
 
@@ -45,7 +46,7 @@
 | F-20 | Maintenance (staff + renter) | **Released 2026-11-27** | CRUD/comments + SLA |
 | F-21 | Support staff & grants | **Released 2026-11-27** | Grant CRUD/revoke, scoped visibility, expiry audit |
 | F-22 | Notification centre & reminders | **Released 2026-11-28** | Staff/renter centres + scheduled reminders |
-| F-23 | Hardening & release readiness | Planned | Docs/ERD parity |
+| F-23 | Hardening & release readiness | **Released 2026-11-28** | View dropped, pagination envelope, indexes, query-count + cross-org tests, docs/ERD/runbook |
 | F-24 | Expense management | Planned (R6) | SD-9.1 |
 | F-25 | Reports & exports | Planned (R6) | SD-8.2, SD-14.1 |
 | F-26 | Unit types, floor, vacancy | Planned (R6) | SD-1.1, SD-10.1 |
@@ -104,7 +105,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 110 passed / 377 assertions (2026-11-28) |
+| `php artisan test --compact` | 113 passed / 393 assertions (2026-11-28) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -139,3 +140,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-27 | F-17…F-20 released: renter portal, documents, maintenance; 104 tests / 355 assertions green |
 | 2026-11-27 | F-21 released: support grants + expiry audit; 107 tests / 366 assertions green |
 | 2026-11-28 | F-22 released: notification centre + reminders; 110 tests / 377 assertions green |
+| 2026-11-28 | F-23 released: hardening & release readiness; 113 tests / 393 assertions green |

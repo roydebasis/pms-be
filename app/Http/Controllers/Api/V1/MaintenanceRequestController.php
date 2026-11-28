@@ -16,16 +16,16 @@ class MaintenanceRequestController extends Controller
         $this->authorize('viewAny', MaintenanceRequest::class);
 
         $requests = MaintenanceRequest::query()
-            ->with('unit')
             ->when($request->query('status'), fn ($q, string $status) => $q->where('status', $status))
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->through(fn (MaintenanceRequest $request): array => [
+                'id' => $request->id, 'unit_id' => $request->unit_id, 'title' => $request->title,
+                'category' => $request->category, 'priority' => $request->priority,
+                'status' => $request->status, 'sla_due_at' => $request->sla_due_at?->toISOString(),
+            ]);
 
-        return ApiResponse::success($requests->map(fn (MaintenanceRequest $request): array => [
-            'id' => $request->id, 'unit_id' => $request->unit_id, 'title' => $request->title,
-            'category' => $request->category, 'priority' => $request->priority,
-            'status' => $request->status, 'sla_due_at' => $request->sla_due_at?->toISOString(),
-        ])->all());
+        return ApiResponse::paginated($requests);
     }
 
     public function store(Request $request): JsonResponse

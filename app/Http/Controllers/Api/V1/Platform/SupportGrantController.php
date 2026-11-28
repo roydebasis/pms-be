@@ -25,7 +25,10 @@ class SupportGrantController extends Controller
             $query->where('platform_admin_id', $admin->id);
         }
 
-        return ApiResponse::success(SupportGrantResource::collection($query->get()));
+        $grants = $query->paginate(20)
+            ->through(fn (SupportGrant $grant): SupportGrantResource => new SupportGrantResource($grant));
+
+        return ApiResponse::paginated($grants);
     }
 
     public function store(StoreSupportGrantRequest $request): JsonResponse

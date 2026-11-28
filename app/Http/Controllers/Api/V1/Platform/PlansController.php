@@ -15,11 +15,10 @@ class PlansController extends Controller
     public function index(): JsonResponse
     {
         $plans = Plan::query()->orderBy('id')
-            ->get()
-            ->map(fn (Plan $plan): array => PlanMetadata::fromPlan($plan)->toArray())
-            ->all();
+            ->paginate(20)
+            ->through(fn (Plan $plan): array => PlanMetadata::fromPlan($plan)->toArray());
 
-        return ApiResponse::success($plans);
+        return ApiResponse::paginated($plans);
     }
 
     public function show(Plan $plan): JsonResponse

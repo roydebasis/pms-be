@@ -80,18 +80,23 @@ Q4):
 | Parameter | Applies to | Rule |
 |-----------|-----------|------|
 | `page` | all list endpoints | 1-based, default `1`. |
-| `per_page` | all list endpoints | default `20`, max `100`; above max clamps or `422`. |
+| `per_page` | all list endpoints | **v1 ships a fixed page size of 20** (F-23); the parameter is accepted but ignored. |
 | `status` | leases, payments, maintenance | allow-listed values only; invalid → `422 VALIDATION_ERROR`. |
 | `organization_id` | list endpoints only | **Selective filter**, never authority. Unknown/foreign id → empty page, not data. Must not widen scope. |
 | `sort` | leases, ledger | allow-list (`-start_date`, `due_date`); unsupported → `422`. |
 | `fields[...]` | sparse fieldsets (May) | allow-listed per type; unsupported field → `422` (no internal column probing). |
 
-Paginated responses use the standard `data` array plus pagination block inside `data`:
+**F-23 normative envelope** (supersedes the illustrative `"pagination"` blocks
+in the endpoint examples below): `data` is the item array; pagination state is
+in sibling `meta` and `links` keys.
 
 ```json
-"data": {
-  "items": [ ... ],
-  "pagination": { "current_page": 1, "per_page": 20, "total": 2, "last_page": 1 }
+{
+  "status": "success",
+  "message": "Success",
+  "data": [ ... ],
+  "meta": { "current_page": 1, "per_page": 20, "total": 2, "last_page": 1 },
+  "links": { "first": "…?page=1", "last": "…?page=1", "prev": null, "next": null }
 }
 ```
 

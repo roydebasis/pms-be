@@ -12,7 +12,7 @@ Soft-deleted tables carry `deleted_at` (nullable timestamp). `timestamps()` adds
 |-------|--------|
 | Core tenancy / auth | `organizations`, `users`, `tenants`, `password_reset_tokens`, `tenant_password_reset_tokens`, `sessions`, `personal_access_tokens` |
 | Property hierarchy | `properties`, `units` |
-| Leasing & rent | `leases`, `lease_tenants`, `lease_rent_revisions`, `rent_increment_proposals`, `rent_charges`, `payments` |
+| Leasing & rent | `leases`, `lease_renters`, `lease_rent_revisions`, `rent_increment_proposals`, `rent_charges`, `payments` |
 | Maintenance | `maintenance_requests`, `maintenance_request_attachments`, `maintenance_request_comments` |
 | RBAC (Spatie) | `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` |
 | Framework | `notifications`, `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` |
@@ -181,6 +181,7 @@ Effective-dated, org-scoped membership; replaces the old `lease_tenants` pivot.
 | `organization_id` | bigint FK → `organizations` | `BelongsToOrganization`. |
 | `lease_id` | bigint FK → `leases` | `cascadeOnDelete`. |
 | `organization_renter_id` | bigint FK → `organization_renters` | The org's profile, not the global tenant. |
+| `tenant_id` | bigint FK → `tenants`, nullable | Denormalized global renter id used by the `Tenant ↔ Lease` pivot relations; backfilled and kept in sync by the single write path. |
 | `renter_role` | string enum | `primary`/`co_tenant`/`guarantor`/`other`. |
 | `invitation_status` | string enum | `not_invited`/`pending`/`accepted`/`declined`/`expired`/`cancelled`. |
 | `tenancy_access_status` | string enum | `pending`/`active`/`window`/`read_only`/`ended`/`revoked`. |
@@ -189,7 +190,8 @@ Effective-dated, org-scoped membership; replaces the old `lease_tenants` pivot.
 | timestamps | | |
 
 **Unique:** `(organization_id, lease_id, organization_renter_id)`. Indexes on
-`(organization_id, lease_id)` and `(organization_renter_id, tenancy_access_status)`.
+`(organization_id, lease_id)`, `(organization_renter_id, tenancy_access_status)`
+and `(lease_id, tenant_id)`.
 
 ### 4.2a Participant tables (F-08)
 
@@ -211,10 +213,12 @@ Effective-dated, org-scoped membership; replaces the old `lease_tenants` pivot.
   `sent`/`failed`), `invoice_delivery_attempts`, `invoice_delivery_failed_at`,
   `invoice_pdf_path`.
 
-> **Compatibility:** `2026_11_27_154947` renames the old pivot to
-> `lease_tenants_legacy`, backfills `lease_renters` and creates a **read-only**
-> `lease_tenants` view exposing `id`, `lease_id`, `tenant_id`, `is_primary` and
-> timestamps. No dual writes. The view is dropped in a later release.
+> **Cutover (complete):** `2026_11_27_154947` renamed the old pivot to
+> `lease_tenants_legacy` and backfilled `lease_renters`. F-23
+> (`2026_11_28_044832`) dropped the read-only `lease_tenants` compatibility
+> view after `tenant_id` was added to `lease_renters`
+> (`2026_11_28_045730`). The legacy table is retained for history only;
+> all reads and writes use `lease_renters`. No dual writes.
 
 ### 4.3 `lease_rent_revisions` — `…000009_create_lease_rent_revisions_table.php`
 

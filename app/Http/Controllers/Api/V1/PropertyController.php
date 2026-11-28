@@ -21,9 +21,10 @@ class PropertyController extends Controller
             ->with('units')
             ->when($request->query('type'), fn ($query, string $type) => $query->where('type', $type))
             ->latest()
-            ->paginate(20);
+            ->paginate(20)
+            ->through(fn (Property $property): PropertyResource => new PropertyResource($property));
 
-        return ApiResponse::success(PropertyResource::collection($properties));
+        return ApiResponse::paginated($properties);
     }
 
     public function store(StorePropertyRequest $request): JsonResponse

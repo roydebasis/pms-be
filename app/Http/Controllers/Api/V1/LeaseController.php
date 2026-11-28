@@ -26,9 +26,10 @@ class LeaseController extends Controller
             ->when($request->query('status'), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->query('unit_id'), fn ($query, string $unitId) => $query->where('unit_id', $unitId))
             ->latest()
-            ->paginate(20);
+            ->paginate(20)
+            ->through(fn (Lease $lease): LeaseResource => new LeaseResource($lease));
 
-        return ApiResponse::success(LeaseResource::collection($leases));
+        return ApiResponse::paginated($leases);
     }
 
     public function store(StoreLeaseRequest $request): JsonResponse

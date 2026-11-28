@@ -12,16 +12,17 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $tenant = $request->user('tenant');
-        $notifications = $tenant->notifications()->latest()->get()
-            ->map(fn ($notification): array => [
+        $notifications = $tenant->notifications()->latest()
+            ->paginate(20)
+            ->through(fn ($notification): array => [
                 'id' => $notification->id,
                 'type' => $notification->type,
                 'data' => $notification->data,
                 'read_at' => $notification->read_at?->toISOString(),
                 'created_at' => $notification->created_at?->toISOString(),
-            ])->all();
+            ]);
 
-        return ApiResponse::success($notifications);
+        return ApiResponse::paginated($notifications);
     }
 
     public function read(Request $request, string $id): JsonResponse

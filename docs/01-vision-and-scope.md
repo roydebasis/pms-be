@@ -70,7 +70,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
 - Can view **their own** leases, rent charges and payments; can create their own
   maintenance requests; gets notified when an increment is approved.
 - Does **not** receive Spatie roles: access is checked by "is this renter attached
-  to this lease?" (`lease_tenants`), not by role membership.
+  to this lease?" (`lease_renters` membership), not by role membership.
 
 ## 4. Goals
 
@@ -137,7 +137,7 @@ Browser / SPA
 | **Effective rent** | `Lease::rentEffectiveOn(date)`: the revision whose `[effective_from, effective_to]` window contains the date; falls back to `lease.monthly_rent`. |
 | **Increment proposal** | A pending `rent_increment_proposals` row generated for `manual_approval` leases; reviewed (approve/reject) by a manager. |
 | **Override** | A manager's edited increment amount at review time: `fixed` (absolute new rent) or `percentage` (applied to `current_rent`). |
-| **Primary tenant** | `lease_tenants.is_primary = true`; the main renter on a lease (e.g. for notices). |
+| **Primary tenant** | `lease_renters.renter_role = primary`; the main renter on a lease (e.g. for notices). |
 | **SLA** | Target resolution time for a maintenance request by priority: emergency 4h, high 24h, medium 72h, low 168h. |
 | **Manual payment** | A payment recorded by staff for offline money (cash, check, other) — or `card` entered manually; no Stripe intent required. |
 | **Online payment** | A Stripe PaymentIntent created by the API; `stripe_payment_intent_id`/`stripe_charge_id` recorded for idempotency. |

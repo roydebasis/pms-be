@@ -18,9 +18,12 @@ class OccupantController extends Controller
     {
         $this->authorize('view', $lease);
 
-        return ApiResponse::success(
-            OccupantResource::collection($lease->occupants()->orderBy('id')->get()),
-        );
+        $occupants = $lease->occupants()
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (LeaseOccupant $occupant): OccupantResource => new OccupantResource($occupant));
+
+        return ApiResponse::paginated($occupants);
     }
 
     public function store(StoreOccupantRequest $request, Lease $lease): JsonResponse

@@ -22,8 +22,9 @@ beforeEach(function () {
     $this->seed(PermissionSeeder::class);
 });
 
-it('keeps the legacy pivot as a read-only compatibility view', function () {
-    expect(Schema::hasTable('lease_tenants_legacy'))->toBeTrue();
+it('removed the compatibility view while keeping the legacy pivot data', function () {
+    expect(Schema::hasTable('lease_tenants_legacy'))->toBeTrue()
+        ->and(DB::selectOne("SELECT COUNT(*) AS c FROM sqlite_master WHERE type = 'view' AND name = 'lease_tenants'")->c)->toBe(0);
 
     $organization = Organization::factory()->create();
     $property = Property::factory()->for($organization)->create();
@@ -43,7 +44,7 @@ it('keeps the legacy pivot as a read-only compatibility view', function () {
         ->and($membership->tenancy_access_status)->toBe(TenancyAccessStatus::ACTIVE)
         ->and($membership->organization_id)->toBe($organization->id);
 
-    expect(DB::table('lease_tenants')->where('lease_id', $lease->id)->where('tenant_id', $tenant->id)->value('is_primary'))->toBe(1)
+    expect($membership->renter_role)->toBe(LeaseRenterRole::PRIMARY)
         ->and(DB::table('lease_tenants_legacy')->count())->toBe($legacyBefore)
         ->and($lease->fresh()->tenants->first()->is($tenant))->toBeTrue();
 });

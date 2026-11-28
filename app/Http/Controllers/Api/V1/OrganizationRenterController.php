@@ -24,7 +24,7 @@ class OrganizationRenterController extends Controller
             ->orderByDesc('id')
             ->paginate(20);
 
-        return ApiResponse::success($renters);
+        return ApiResponse::paginated($renters);
     }
 
     public function store(StoreOrganizationRenterRequest $request, Organization $organization): JsonResponse

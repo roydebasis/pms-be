@@ -5,7 +5,7 @@ namespace App\Modules\Platform;
 use App\Enums\PlatformAdminRole;
 use App\Models\Organization;
 use App\Models\PlatformAdmin;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Central place for metadata visibility rules. Never returns operational
@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\Collection;
 class PlatformMetadataService
 {
     /**
-     * @return Collection<int, Organization>
+     * @return LengthAwarePaginator<Organization>
      */
-    public function organizationsVisibleTo(PlatformAdmin $admin): Collection
+    public function organizationsVisibleTo(PlatformAdmin $admin): LengthAwarePaginator
     {
         $query = Organization::query()->with('plan')->orderBy('id');
 
@@ -24,7 +24,7 @@ class PlatformMetadataService
             $query->whereIn('id', $admin->activeGrants()->pluck('organization_id'));
         }
 
-        return $query->get();
+        return $query->paginate(20);
     }
 
     public function canViewOrganization(PlatformAdmin $admin, Organization $organization): bool

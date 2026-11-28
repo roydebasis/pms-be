@@ -23,9 +23,10 @@ class PaymentController extends Controller
             ->when($request->query('lease_id'), fn ($q, string $id) => $q->where('lease_id', $id))
             ->when($request->query('status'), fn ($q, string $status) => $q->where('status', $status))
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->through(fn (Payment $payment): PaymentResource => new PaymentResource($payment));
 
-        return ApiResponse::success(PaymentResource::collection($payments));
+        return ApiResponse::paginated($payments);
     }
 
     public function createIntent(Request $request, PaymentGateway $gateway): JsonResponse

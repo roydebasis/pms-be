@@ -19,10 +19,9 @@ class OrganizationsController extends Controller
         $admin = $request->user('platform');
 
         $organizations = $service->organizationsVisibleTo($admin)
-            ->map(fn (Organization $organization): array => OrganizationMetadata::fromOrganization($organization)->toArray())
-            ->all();
+            ->through(fn (Organization $organization): array => OrganizationMetadata::fromOrganization($organization)->toArray());
 
-        return ApiResponse::success($organizations);
+        return ApiResponse::paginated($organizations);
     }
 
     public function show(

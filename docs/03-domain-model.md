@@ -55,7 +55,7 @@ Conceptual attributes from the ERD:
 The code refines the ERD in three important ways:
 
 1. **Renters are a separate authenticatable model (`TENANT`), not `USER`.**
-   `lease_tenants.tenant_id` references `tenants.id`, not `users.id`. This allows a
+   `lease_renters.tenant_id` references `tenants.id`, not `users.id`. This allows a
    renter to have leases with several organizations while each `Lease` remains
    org-scoped. The ERD's `LEASE_TENANT.user_id` is therefore **ERD-only**.
 2. **Every financial/operational table is org-scoped directly** (`organization_id`
@@ -291,7 +291,7 @@ erDiagram
 |--------|---------|----------------|
 | **Organization** | Tenant of the SaaS; billing + isolation boundary. | Generates unique slug on create; auto-provisions 5 default roles; `isOnTrial()`. |
 | **User** | Staff member of one organization (or platform admin with no org). | Belongs to org; has Spatie roles; `isSuperAdmin()`. |
-| **Tenant** | Renter; separate auth identity, not org-scoped. | Belongs to many leases through `lease_tenants`. |
+| **Tenant** | Renter; separate auth identity, not org-scoped. | Belongs to many leases through `lease_renters` memberships. |
 | **Property** | Building/complex managed by an org. | `units()`, `occupancyRate()`, optional `owner()` (User). |
 | **Unit** | Rentable space in a property. | `activeLease()`, `maintenanceRequests()`, unique unit number per property. |
 | **Lease** | Agreement on a unit; holds rent policy and terms. | `rentEffectiveOn()`, `calculateNextRent()`, `isExpiringWithin()`, relations to renters/charges/revisions/proposals. |
@@ -329,7 +329,7 @@ Organization (aggregate root)
 - **Payment boundary:** a `Payment` may exist without a `rent_charge_id`
   (unallocated payment) but must always have a `lease_id` and `organization_id`.
 - **Cross-aggregate references:** `Tenant` is deliberately outside the organization
-  aggregate; `lease_tenants` is the only bridge.
+  aggregate; `lease_renters` (with its `tenant_id` and org profile) is the only bridge.
 
 ## 5. Domain rules / invariants
 
@@ -342,7 +342,7 @@ Organization (aggregate root)
 | BR-05 | A role cannot be deleted while assigned to any user. |
 | BR-06 | A role assigned to a user must belong to the same organization as that user. |
 | BR-07 | Unit numbers are unique within a property. |
-| BR-08 | `lease_tenants(lease_id, tenant_id)` is unique; at most one primary renter per lease (application rule, not yet DB-enforced). |
+| BR-08 | A lease has at most one `primary` membership; enforced by the single `Lease::attachTenant()` write path (no portable DB partial unique index). |
 | BR-09 | Rent for a period comes from the revision effective at `period_start`, never from `lease.monthly_rent`. |
 | BR-10 | Creating a revision closes the previous open revision at `effective_from − 1 day`. |
 | BR-11 | A `manual_approval` lease has at most one pending proposal; the job re-run must not create duplicates. |

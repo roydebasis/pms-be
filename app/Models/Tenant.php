@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Pivots\LeaseTenantPivot;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,9 +39,15 @@ class Tenant extends Authenticatable
         'password' => 'hashed',
     ];
 
+    /**
+     * @return BelongsToMany<Lease, Tenant, LeaseTenantPivot>
+     */
     public function leases(): BelongsToMany
     {
-        return $this->belongsToMany(Lease::class, 'lease_tenants')->withPivot('is_primary')->withTimestamps();
+        return $this->belongsToMany(Lease::class, 'lease_renters', 'tenant_id', 'lease_id')
+            ->using(LeaseTenantPivot::class)
+            ->withPivot('renter_role', 'organization_renter_id')
+            ->withTimestamps();
     }
 
     /** @return HasMany<OrganizationRenter> */

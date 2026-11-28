@@ -21,9 +21,10 @@ class UnitController extends Controller
         $units = $property->units()
             ->when($request->query('status'), fn ($query, string $status) => $query->where('status', $status))
             ->orderBy('unit_number')
-            ->get();
+            ->paginate(20)
+            ->through(fn (Unit $unit): UnitResource => new UnitResource($unit));
 
-        return ApiResponse::success(UnitResource::collection($units));
+        return ApiResponse::paginated($units);
     }
 
     public function store(StoreUnitRequest $request, Property $property): JsonResponse

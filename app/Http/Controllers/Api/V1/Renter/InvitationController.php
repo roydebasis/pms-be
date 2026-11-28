@@ -26,9 +26,10 @@ class InvitationController extends Controller
             ->where('status', InvitationStatus::PENDING)
             ->where('expires_at', '>', now())
             ->orderBy('id')
-            ->get();
+            ->paginate(20)
+            ->through(fn (RenterInvitation $invitation): RenterInvitationResource => new RenterInvitationResource($invitation));
 
-        return ApiResponse::success(RenterInvitationResource::collection($invitations));
+        return ApiResponse::paginated($invitations);
     }
 
     public function show(Request $request, RenterInvitation $renterInvitation): JsonResponse

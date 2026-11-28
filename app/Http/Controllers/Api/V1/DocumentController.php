@@ -15,9 +15,14 @@ class DocumentController extends Controller
     {
         $this->authorize('view', $lease);
 
-        return ApiResponse::success(Document::where('lease_id', $lease->id)->orderBy('id')->get()->map(fn (Document $d): array => [
-            'id' => $d->id, 'name' => $d->name, 'category' => $d->category,
-        ])->all());
+        $documents = Document::where('lease_id', $lease->id)
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (Document $document): array => [
+                'id' => $document->id, 'name' => $document->name, 'category' => $document->category,
+            ]);
+
+        return ApiResponse::paginated($documents);
     }
 
     public function store(Request $request, Lease $lease): JsonResponse

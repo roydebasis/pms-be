@@ -17,9 +17,12 @@ class GuarantorController extends Controller
     {
         $this->authorize('view', $lease);
 
-        return ApiResponse::success(
-            GuarantorResource::collection($lease->guarantors()->orderBy('id')->get()),
-        );
+        $guarantors = $lease->guarantors()
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (LeaseGuarantor $guarantor): GuarantorResource => new GuarantorResource($guarantor));
+
+        return ApiResponse::paginated($guarantors);
     }
 
     public function store(StoreGuarantorRequest $request, Lease $lease): JsonResponse

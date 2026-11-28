@@ -41,7 +41,7 @@ it('lists only renter profiles belonging to the authenticated organization', fun
         ->assertOk()
         ->assertJsonPath('status', 'success');
 
-    $ids = collect($response->json('data.data'))->pluck('id');
+    $ids = collect($response->json('data'))->pluck('id');
     expect($ids)->toHaveCount(2)
         ->and($ids)->not->toContain($foreign->id);
 });

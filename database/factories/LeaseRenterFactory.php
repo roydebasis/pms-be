@@ -37,6 +37,11 @@ class LeaseRenterFactory extends Factory
             if ($membership->lease_id !== null) {
                 $membership->organization_id = $membership->lease->organization_id;
             }
+        })->afterCreating(function (LeaseRenter $membership): void {
+            if ($membership->tenant_id === null) {
+                $membership->tenant_id = $membership->profile?->tenant_id;
+                $membership->save();
+            }
         });
     }
 

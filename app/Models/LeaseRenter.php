@@ -17,7 +17,7 @@ class LeaseRenter extends Model
     use BelongsToOrganization, HasFactory;
 
     protected $fillable = [
-        'organization_id', 'lease_id', 'organization_renter_id', 'renter_role',
+        'organization_id', 'lease_id', 'organization_renter_id', 'tenant_id', 'renter_role',
         'invitation_status', 'tenancy_access_status', 'effective_from',
         'effective_to', 'started_at', 'ended_at', 'revoked_at',
     ];

@@ -47,7 +47,7 @@ if (auth()->check() && auth()->user()->organization_id) {
 | `User` | No | Yes | Queried by policy/controller with explicit org checks. |
 | `Role` | No | Yes | Custom `findByName()` scopes by current org. |
 | `Tenant` (renter) | **No — deliberate** | No | Can belong to several organizations via leases. |
-| Pivot/financial support tables | No model using trait | Mostly via parent | `lease_tenants`, comments, attachments, pivots. |
+| Pivot/financial support tables | No model using trait | Mostly via parent | `lease_renters`, comments, attachments, pivots. |
 
 ## 3. Scope behaviour matrix
 
@@ -118,18 +118,19 @@ A `Tenant` has no `organization_id`. The link to an organization is through the
 lease:
 
 ```
-Tenant ──< lease_tenants >── Lease(organization_id) ──> Organization
+Tenant ──< lease_renters >── Lease(organization_id) ──> Organization
 ```
 
 Consequences:
 
 - A renter can hold leases with organization A and organization B simultaneously.
 - Renter-facing queries must be constrained by `whereHas('leases', ...)` /
-  `lease_tenants` membership, e.g.
+  `lease_renters` membership, e.g.
   `$tenant->leases()->where('organization_id', $orgId)`.
 - The `tenant` guard authenticates a different model; if staff-scoped models with
   the global scope are used in a renter portal, ensure no accidental unrestricted
-  access — prefer explicit `lease_tenants` checks (as `LeasePolicy::view` intends).
+  access — prefer explicit `lease_renters` checks (via `RenterLeaseAccess`, as
+  `LeasePolicy::view` intends).
 - `paid_by_user_id` on payments currently points at a **staff** `User`. DQ-05 is
   **ACCEPTED / RESOLVED** (Planned): nullable polymorphic payer — `paid_by_tenant_id`
   alongside `paid_by_user_id` — so renters can pay directly.

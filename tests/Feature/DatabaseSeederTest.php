@@ -14,8 +14,13 @@ it('seeds a real global tenant and links it to the demo lease', function () {
 
     $tenant = Tenant::where('email', 'tenant@acme.test')->firstOrFail();
 
+    $memberships = DB::table('lease_renters')
+        ->join('organization_renters', 'organization_renters.id', '=', 'lease_renters.organization_renter_id')
+        ->where('organization_renters.tenant_id', $tenant->id)
+        ->count();
+
     expect(Tenant::count())->toBe(1)
-        ->and(DB::table('lease_tenants')->where('tenant_id', $tenant->id)->count())->toBe(1)
+        ->and($memberships)->toBe(1)
         ->and(Lease::firstOrFail()->tenants->first()->is($tenant))->toBeTrue()
         ->and(User::where('email', 'tenant@acme.test')->exists())->toBeFalse();
 });

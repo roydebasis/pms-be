@@ -25,9 +25,10 @@ class BillingController extends Controller
 
         $payments = Payment::whereIn('lease_id', $leaseIds)
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->through(fn (Payment $payment): PaymentResource => new PaymentResource($payment));
 
-        return ApiResponse::success(PaymentResource::collection($payments));
+        return ApiResponse::paginated($payments);
     }
 
     public function ledger(Request $request, Lease $lease): JsonResponse

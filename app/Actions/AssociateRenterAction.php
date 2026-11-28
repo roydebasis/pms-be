@@ -69,6 +69,7 @@ class AssociateRenterAction
                         'organization_id' => $profile->organization_id,
                         'lease_id' => $lease->id,
                         'organization_renter_id' => $profile->id,
+                        'tenant_id' => $tenant->id,
                         'renter_role' => LeaseRenterRole::CO_TENANT,
                         'invitation_status' => InvitationStatus::ACCEPTED,
                         'tenancy_access_status' => TenancyAccessStatus::ACTIVE,

@@ -1,12 +1,12 @@
 # Zoniq / PropManage — Specification Documentation
 
-> **Status: Step 1 — Specification only.**
-> This document suite was produced by reading `zoniq_erd.html` and the existing
-> Laravel scaffold in this repository. **No application code was changed** while
-> producing it. Where the ERD and the current code disagree, both are recorded
-> and the discrepancy is tracked in [13-gaps-and-open-questions.md](13-gaps-and-open-questions.md).
+> **Status: F-00…F-23 implemented; F-24 onward planned.**
+> This suite began as a specification derived from `zoniq_erd.html` and the
+> Laravel scaffold. It is now kept in parity with the implementation; residual
+> ERD/code discrepancies remain recorded in
+> [13-gaps-and-open-questions.md](13-gaps-and-open-questions.md).
 >
-> **Specifications finalized 2026-11-27; implementation not started.**
+> **Specifications finalized 2026-11-27; release readiness completed 2026-11-28.**
 > [Doc 18](18-feature-release-plan.md) is the master delivery plan: features are
 > built one at a time, each behind an explicit user confirmation gate, following
 > [doc 19](19-agentic-delivery-workflow.md). Frontend work consumes
@@ -60,6 +60,7 @@ is still missing.
 | — | [`features/`](features/) | One spec + plan + review per feature; [F-00 spec](features/F-00-module-skeleton.md) and [F-00 plan](features/F-00-plan.md) are first |
 | — | [`api/`](api/) | Agent-readable conventions plus generated OpenAPI 3.1 specs under `api/openapi/` |
 | 21 | [21-source-document-coverage-audit.md](21-source-document-coverage-audit.md) | Finalized audit of the product owner's summary doc; 30 covered / 12 partial / 19 planned / 1 deferred / 2 excluded; all decisions accepted |
+| 22 | [22-deployment-runbook.md](22-deployment-runbook.md) | Environment requirements, first install, releases, queue/scheduler, CI and rollback |
 | — | [PROGRESS.md](PROGRESS.md) | **Living progress tracker** — current phase, F-00…F-30 status, decision log, completed work, next actions |
 
 ## 3. Sources of truth

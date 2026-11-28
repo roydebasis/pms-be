@@ -105,7 +105,7 @@ and in doc 07 §8 — no new requirement is needed.
 |----|-------------|-------|
 | FR-LEASE-01 | A lease belongs to one unit and one organization, has start/end dates, rent, deposit and terms. | Implemented |
 | FR-LEASE-02 | Status values: `draft`, `active`, `renewal_pending`, `expired`, `terminated`. | Implemented |
-| FR-LEASE-03 | A lease may have **several renters**, one of which can be flagged primary. | Implemented (`lease_tenants`) |
+| FR-LEASE-03 | A lease may have **several renters**, one of which can be flagged primary. | Implemented (`lease_renters`) |
 | FR-LEASE-04 | A renter can hold leases with **different** organizations (renter is not org-scoped). | Implemented by design |
 | FR-LEASE-05 | Rent due day, late-fee grace days, late-fee type/amount are configurable per lease. | Implemented (schema) |
 | FR-LEASE-06 | A lease can record signature time and a document path. | Implemented (schema) |
@@ -116,10 +116,10 @@ and in doc 07 §8 — no new requirement is needed.
 **Acceptance criteria — lease creation (planned controller)**
 - Requires `leases.create`; organization_id is auto-filled from the authenticated user.
 - Unit must belong to the same organization (global scope + explicit check).
-- Attaching system-user participants writes membership rows with a per-lease role —
-  currently `lease_tenants.is_primary`; target `lease_renters.renter_role` = `primary` /
-  `co_tenant` / `guarantor` — with at most one primary per lease. Occupants / family members
-  are recorded separately in `lease_occupants` and are never auto-created as tenants.
+- Attaching renter accounts writes `lease_renters` membership rows with a per-lease
+  role: `primary` / `co_tenant` / `guarantor`, with at most one primary per lease.
+  Occupants / family members are recorded separately in `lease_occupants` and are
+  never auto-created as tenants.
 - A successful creation sets status `draft` (default) and can then be activated.
 
 ### FR-RP — Renter self-service additions (participant roles & occupants)
@@ -220,7 +220,7 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-API-03 | Stable error codes defined in `ApiErrorCode` (validation, auth, not-found, plan, etc.). | Implemented |
 | FR-API-04 | Resource routes exist for properties, units (shallow nested), leases, maintenance requests; custom routes for payments, proposals, roles, user-role assignment. | Implemented (controllers mostly stub) |
 | FR-API-05 | API versioning leaves room for `/api/v2`. | Implemented (bootstrap comment) |
-| FR-API-06 | endpoints should support filtering/pagination where lists grow (proposals paginate 20). | Partly implemented |
+| FR-API-06 | endpoints should support filtering/pagination where lists grow. | Implemented (F-23: every list endpoint paginates 20 with one envelope) |
 
 ---
 
@@ -270,7 +270,8 @@ and in doc 07 §8 — no new requirement is needed.
 ### US-3 — Create a lease with two renters
 > As a property manager, I want to lease a unit to two people with one primary, so notices go to the right person.
 
-- Both renter rows exist in `tenants`, linked via `lease_tenants`; one has `is_primary`.
+- Both renter rows exist in `tenants`, linked through `lease_renters` memberships;
+  one has `renter_role = primary`.
 - Renters are not required to belong to my organization.
 - The lease stores rent, deposit, due day and late-fee terms.
 

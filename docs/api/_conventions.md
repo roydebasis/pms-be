@@ -30,8 +30,10 @@ A token must never work on another surface.
 - Money = decimal string with 2 digits; currency default `BDT`.
 - Dates `YYYY-MM-DD`; timestamps ISO-8601 with offset.
 - Enums use exact lowercase strings from the endpoint doc.
-- Pagination: `?page=`, `?per_page=` (default 20); keys `data`, `current_page`,
-  `last_page`, `per_page`, `total` inside `data`.
+- Pagination (F-23): every list endpoint accepts `?page=` (1-based) and returns
+  `data` as the **item array** plus top-level `meta` (`current_page`,
+  `last_page`, `per_page` = 20, `total`) and `links` (`first`, `last`, `prev`,
+  `next`). A foreign or out-of-range page returns an empty `data` array.
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

@@ -30,8 +30,11 @@ const src = `erDiagram
   ORGANIZATION ||--o{ ROLE : "scopes"
   PROPERTY ||--o{ UNIT : contains
   UNIT ||--o{ LEASE : "rented via"
-  LEASE ||--o{ LEASE_TENANT : includes
-  USER ||--o{ LEASE_TENANT : "is tenant on"
+  ORGANIZATION ||--o{ ORGANIZATION_RENTER : profiles
+  TENANT ||--o{ ORGANIZATION_RENTER : "has profile at"
+  LEASE ||--o{ LEASE_RENTER : includes
+  ORGANIZATION_RENTER ||--o{ LEASE_RENTER : "membership for"
+  TENANT ||--o{ LEASE_RENTER : "is renter on"
   LEASE ||--o{ LEASE_RENT_REVISION : "rate history"
   LEASE ||--o{ RENT_INCREMENT_PROPOSAL : "raises"
   LEASE ||--o{ RENT_CHARGE : generates
@@ -51,9 +54,19 @@ const src = `erDiagram
   }
   USER {
     bigint id PK
-    bigint organization_id FK
     string email
-    bool is_platform_admin
+  }
+  TENANT {
+    bigint id PK
+    string email
+    string name
+  }
+  ORGANIZATION_RENTER {
+    bigint id PK
+    bigint organization_id FK
+    bigint tenant_id FK
+    string email_normalized
+    string status
   }
   PROPERTY {
     bigint id PK
@@ -76,10 +89,15 @@ const src = `erDiagram
     date next_increment_due_date
     string status
   }
-  LEASE_TENANT {
+  LEASE_RENTER {
+    bigint id PK
     bigint lease_id FK
-    bigint user_id FK
-    bool is_primary
+    bigint organization_renter_id FK
+    bigint tenant_id FK
+    string renter_role
+    string tenancy_access_status
+    date effective_from
+    date effective_to
   }
   LEASE_RENT_REVISION {
     bigint id PK

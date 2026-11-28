@@ -24,15 +24,17 @@ class DocumentController extends Controller
         $tenant = $request->user('tenant');
         abort_unless(LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->where('id', $lease->id)->exists(), 404);
 
-        $documents = Document::where('lease_id', $lease->id)->orderBy('id')->get()
-            ->map(fn (Document $document): array => [
+        $documents = Document::where('lease_id', $lease->id)
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (Document $document): array => [
                 'id' => $document->id,
                 'name' => $document->name,
                 'category' => $document->category,
                 'uploaded_at' => $document->created_at?->toISOString(),
-            ])->all();
+            ]);
 
-        return ApiResponse::success($documents);
+        return ApiResponse::paginated($documents);
     }
 
     public function download(Request $request, Document $document): JsonResponse

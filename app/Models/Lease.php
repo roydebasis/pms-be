@@ -7,6 +7,7 @@ use App\Enums\LeaseRenterRole;
 use App\Enums\RenterProfileStatus;
 use App\Enums\TenancyAccessStatus;
 use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Pivots\LeaseTenantPivot;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,9 +70,18 @@ class Lease extends Model
         return $this->belongsTo(Unit::class);
     }
 
+    /**
+     * Read-only projection of lease_renters membership. Writes must go through
+     * attachTenant() so the one-primary rule stays enforced.
+     *
+     * @return BelongsToMany<Tenant, Lease, LeaseTenantPivot>
+     */
     public function tenants(): BelongsToMany
     {
-        return $this->belongsToMany(Tenant::class, 'lease_tenants')->withPivot('is_primary')->withTimestamps();
+        return $this->belongsToMany(Tenant::class, 'lease_renters', 'lease_id', 'tenant_id')
+            ->using(LeaseTenantPivot::class)
+            ->withPivot('renter_role', 'organization_renter_id')
+            ->withTimestamps();
     }
 
     /**
@@ -105,6 +115,7 @@ class Lease extends Model
         $this->renters()->create([
             'organization_id' => $this->organization_id,
             'organization_renter_id' => $profile->id,
+            'tenant_id' => $tenant->id,
             'renter_role' => $isPrimary ? LeaseRenterRole::PRIMARY : LeaseRenterRole::CO_TENANT,
             'invitation_status' => InvitationStatus::ACCEPTED,
             'tenancy_access_status' => TenancyAccessStatus::ACTIVE,

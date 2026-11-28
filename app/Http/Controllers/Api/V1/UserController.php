@@ -31,9 +31,10 @@ class UserController extends Controller
         $users = User::whereIn('id', $userIds)
             ->with('roles', 'organizations')
             ->orderBy('id')
-            ->get();
+            ->paginate(20)
+            ->through(fn (User $user): UserResource => new UserResource($user));
 
-        return ApiResponse::success(UserResource::collection($users));
+        return ApiResponse::paginated($users);
     }
 
     public function store(StoreUserRequest $request, OrganizationContext $context): JsonResponse

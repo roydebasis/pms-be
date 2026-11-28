@@ -166,7 +166,7 @@ Accept: application/json
 | Payment methods | `card`, `ach`, `cash`, `check`, `bank_transfer`, `bkash`, `nagad`, `other` (F-27) |
 | Exports | CSV and Excel use the same filters and permissions as the JSON report; documented content types |
 | Enums | exact lowercase strings as in the enum cases — document every allowed value in the endpoint file |
-| Pagination | `?page=`, `?per_page=` (default 20, max documented); response keys `data`, `current_page`, `last_page`, `per_page`, `total` inside `data` |
+| Pagination | F-23: `?page=` (1-based); `per_page` fixed at 20 in v1. `data` is the item array; `meta` has `current_page`, `last_page`, `per_page`, `total`; `links` has `first`, `last`, `prev`, `next` |
 | Filtering | query params only; unknown org/lease ids return an empty page, never data from another scope |
 | Idempotency | mutating endpoints that may be retried accept `Idempotency-Key`; document supported endpoints explicitly |
 | Write responses | `201` for creates, `200` for updates/deletes, full resource in `data` |

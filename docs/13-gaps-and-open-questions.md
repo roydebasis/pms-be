@@ -65,7 +65,7 @@ this step is specification only.
 | D-40 | Payment amount > 0; allocation to same lease/org | BR-24/26 | Model creating guard |
 | D-41 | Deleting a lease cascades financial history | NFR-AUD-01 | Lease deleting guard blocks deletion when charges/payments exist |
 
-## 5. Open decisions (DQ)
+## 5. Decisions (DQ) — all accepted; none open
 
 | ID | Question | Resolution (ACCEPTED / RESOLVED — now normative) | Owner / status |
 |----|----------|---------------------------------------------------|----------------|
@@ -94,6 +94,7 @@ this step is specification only.
 > RESOLVED** (recommendation accepted; planned, not implemented) with the normative retry policy
 > above; DQ-45 is **ACCEPTED / NORMATIVE** (recommendation accepted). DQ-14, DQ-18 and DQ-23
 > were resolved by the confirmed brief. No DQ in the DQ-01…DQ-45 sequence remains open.
+> "Planned — not implemented" marks future release work (F-24 onward), not an open decision.
 >
 > **Confirmed (not open):** the participant role taxonomy in docs 15–17 — **primary
 > tenant / co-tenant / occupant (family member) / guarantor** — replaces the earlier

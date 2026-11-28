@@ -5,18 +5,22 @@ namespace App\Http\Controllers\Api\V1;
 use App\Actions\ReviewRentIncrementProposalAction;
 use App\Http\Controllers\Controller;
 use App\Models\RentIncrementProposal;
+use App\Shared\ApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RentIncrementProposalController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', RentIncrementProposal::class);
 
-        return RentIncrementProposal::with('lease.unit.property')
+        $proposals = RentIncrementProposal::with('lease.unit.property')
             ->where('status', $request->query('status', 'pending'))
             ->latest()
             ->paginate(20);
+
+        return ApiResponse::paginated($proposals);
     }
 
     public function approve(RentIncrementProposal $proposal, Request $request, ReviewRentIncrementProposalAction $action)

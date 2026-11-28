@@ -38,9 +38,13 @@ class DashboardController extends Controller
             ->sum(fn (RentCharge $charge) => max(0, (float) $charge->amount_due - (float) $charge->amount_paid));
 
         $propertyIds = $leases->pluck('unit.property_id')->filter()->unique()->all();
-        $properties = Property::whereIn('id', $propertyIds)->withCount('units')->get();
+        $properties = Property::whereIn('id', $propertyIds)
+            ->withCount([
+                'units',
+                'units as occupied_units_count' => fn ($query) => $query->where('status', 'occupied'),
+            ])->get();
         $totalUnits = $properties->sum('units_count');
-        $occupied = $properties->sum(fn (Property $property) => $property->units()->where('status', 'occupied')->count());
+        $occupied = $properties->sum('occupied_units_count');
         $occupancy = $totalUnits > 0 ? round($occupied / $totalUnits * 100, 1) : 0.0;
 
         return ApiResponse::success([
@@ -58,8 +62,9 @@ class DashboardController extends Controller
         $leases = LeaseVisibility::scopeForTenant(Lease::query(), $tenant)
             ->with('unit.property')
             ->orderBy('id')
-            ->get();
+            ->paginate(20)
+            ->through(fn (Lease $lease): RenterLeaseResource => new RenterLeaseResource($lease));
 
-        return ApiResponse::success(RenterLeaseResource::collection($leases));
+        return ApiResponse::paginated($leases);
     }
 }

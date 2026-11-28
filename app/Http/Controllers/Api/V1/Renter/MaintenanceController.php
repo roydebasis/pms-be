@@ -22,14 +22,14 @@ class MaintenanceController extends Controller
 
         $requests = MaintenanceRequest::whereIn('unit_id', Lease::whereIn('id', $leaseIds)->pluck('unit_id'))
             ->latest()
-            ->get()
-            ->map(fn (MaintenanceRequest $request): array => [
+            ->paginate(20)
+            ->through(fn (MaintenanceRequest $request): array => [
                 'id' => $request->id, 'title' => $request->title,
                 'priority' => $request->priority, 'status' => $request->status,
                 'sla_due_at' => $request->sla_due_at?->toISOString(),
-            ])->all();
+            ]);
 
-        return ApiResponse::success($requests);
+        return ApiResponse::paginated($requests);
     }
 
     public function store(Request $request): JsonResponse

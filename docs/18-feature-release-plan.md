@@ -430,7 +430,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | Architecture decisions AD-01…AD-16 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 110 tests, 377 assertions, all passing (2026-11-28) |
+| Full suite at last run | 113 tests, 393 assertions, all passing (2026-11-28) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |
@@ -455,5 +455,6 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-20 | **Released 2026-11-27** — maintenance staff + renter; review `APPROVED` |
 | F-21 | **Released 2026-11-27** — support grants + expiry; review `APPROVED` |
 | F-22 | **Released 2026-11-28** — notification centre + reminders; review `APPROVED` |
-| F-23…F-30 | Planned; not started; per-feature confirmation required |
+| F-23 | **Released 2026-11-28** — hardening & release readiness; review `APPROVED` |
+| F-24…F-30 | Planned; not started; per-feature confirmation required |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |
