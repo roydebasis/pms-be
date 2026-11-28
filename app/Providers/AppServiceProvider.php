@@ -9,9 +9,11 @@ use App\Models\PlatformAdmin;
 use App\Models\Unit;
 use App\Models\User;
 use App\Modules\Audit\AuditRecorder;
+use App\Modules\Billing\SslCommerzGateway;
 use App\Modules\Billing\StripePaymentGateway;
 use App\Shared\Authorization\PlatformAbilities;
 use App\Shared\Contracts\PaymentGateway;
+use App\Shared\Contracts\SessionPaymentGateway;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             PaymentGateway::class,
             StripePaymentGateway::class,
+        );
+
+        $this->app->bind(
+            SessionPaymentGateway::class,
+            SslCommerzGateway::class,
         );
     }
 

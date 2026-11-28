@@ -1839,11 +1839,15 @@
                                                     },
                                                     "label": {
                                                         "type": "string"
+                                                    },
+                                                    "gateway": {
+                                                        "type": "string"
                                                     }
                                                 },
                                                 "required": [
                                                     "value",
-                                                    "label"
+                                                    "label",
+                                                    "gateway"
                                                 ]
                                             }
                                         }
@@ -2693,6 +2697,115 @@
                     }
                 }
             }
+        },
+        "/payments/sslcommerz/session": {
+            "post": {
+                "operationId": "sslCommerz.store",
+                "tags": [
+                    "SslCommerz"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePaymentSessionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "SSLCommerz session created."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "tran_id": {
+                                                    "type": "string"
+                                                },
+                                                "lease_id": {
+                                                    "type": "integer"
+                                                },
+                                                "rent_charge_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": "string"
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "method": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "session_key": {},
+                                                "redirect_url": {},
+                                                "logo": {}
+                                            },
+                                            "required": [
+                                                "id",
+                                                "tran_id",
+                                                "lease_id",
+                                                "rent_charge_id",
+                                                "amount",
+                                                "currency",
+                                                "method",
+                                                "status",
+                                                "created_at",
+                                                "session_key",
+                                                "redirect_url",
+                                                "logo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2860,6 +2973,62 @@
                     "status"
                 ],
                 "title": "RenterLeaseResource"
+            },
+            "StorePaymentSessionRequest": {
+                "type": "object",
+                "properties": {
+                    "organization_id": {
+                        "type": "string"
+                    },
+                    "paid_by_user_id": {
+                        "type": "string"
+                    },
+                    "paid_by_tenant_id": {
+                        "type": "string"
+                    },
+                    "lease_id": {
+                        "type": "integer"
+                    },
+                    "rent_charge_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": "number",
+                        "minimum": 10,
+                        "maximum": 500000
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "BDT"
+                        ]
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "sslcommerz",
+                            "bkash",
+                            "nagad",
+                            "bank_transfer"
+                        ]
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "lease_id",
+                    "amount",
+                    "method"
+                ],
+                "title": "StorePaymentSessionRequest"
             },
             "StoreRenterInvitationRequest": {
                 "type": "object",

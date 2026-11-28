@@ -34,7 +34,11 @@ A token must never work on another surface.
 - Dates `YYYY-MM-DD`; timestamps ISO-8601 with offset. UI formatting uses
   `localization.date_format` (`d M Y`) but never changes API values.
   `localization.sms.enabled` is a disabled seam; no SMS gateway is called.
-- Enums use exact lowercase strings from the endpoint doc.
+- Enums use exact lowercase strings from the endpoint doc. The method catalogue
+  includes `gateway` (`stripe` / `sslcommerz` / `null`); the frontend selects a
+  gateway by posting the matching `method`. SSLCommerz accepts BDT only in v1.
+- Gateway redirects are advisory; only IPN + Order Validation API settle a
+  payment. `payment_sessions` expose `status` and `session_key` for polling.
 - Pagination (F-23): every list endpoint accepts `?page=` (1-based) and returns
   `data` as the **item array** plus top-level `meta` (`current_page`,
   `last_page`, `per_page` = 20, `total`) and `links` (`first`, `last`, `prev`,

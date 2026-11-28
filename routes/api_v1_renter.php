@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Renter\MaintenanceController;
 use App\Http\Controllers\Api\V1\Renter\NotificationController;
 use App\Http\Controllers\Api\V1\Renter\PaymentProofController;
 use App\Http\Controllers\Api\V1\Renter\ScopedDocumentController;
+use App\Http\Controllers\Api\V1\Renter\SslCommerzController;
 use Illuminate\Support\Facades\Route;
 
 // Renter portal API — /api/v1/renter/*
@@ -31,6 +32,7 @@ Route::middleware('auth:tenant')->group(function () {
     Route::get('/audit-events', [AuditEventController::class, 'index']);
     Route::get('/leases', [DashboardController::class, 'leases']);
     Route::get('/payments', [BillingController::class, 'payments']);
+    Route::post('/payments/sslcommerz/session', [SslCommerzController::class, 'store']);
     Route::get('/payment-methods', [PaymentProofController::class, 'methods']);
     Route::post('/payments/{payment}/proof', [PaymentProofController::class, 'store']);
     Route::get('/payments/{payment}/proof', [PaymentProofController::class, 'show']);

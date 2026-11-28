@@ -19,7 +19,11 @@ class PaymentProofController extends Controller
     public function methods(): JsonResponse
     {
         $methods = collect((array) config('billing.payment_methods'))
-            ->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])
+            ->map(fn (string $label, string $value): array => [
+                'value' => $value,
+                'label' => $label,
+                'gateway' => config('billing.gateway_map.'.$value),
+            ])
             ->values()
             ->all();
 

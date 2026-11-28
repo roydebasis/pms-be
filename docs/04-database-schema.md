@@ -17,6 +17,7 @@ Soft-deleted tables carry `deleted_at` (nullable timestamp). `timestamps()` adds
 | Expenses / reports | `expenses` |
 | Payment proof | `payment_proofs` |
 | Audit | `audit_events` |
+| Gateway sessions/refunds | `payment_sessions`, `payment_refunds` |
 | RBAC (Spatie) | `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` |
 | Framework | `notifications`, `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` |
 
@@ -248,6 +249,11 @@ and `(lease_id, tenant_id)`.
   `(organization_id, entity_type, entity_id)` and `(actor_type, actor_id)`.
 - `rent_charges` gains `currency` (default `BDT`), `vat_rate` and `vat_amount`
   (both default `0`); balances include VAT and never mix currencies.
+- F-31: `payment_sessions` holds the local SSLCommerz session (`tran_id` unique,
+  `sessionkey`, `val_id`, `bank_tran_id`, `status`, `allocated_at`, `meta`,
+  `expires_at`); `payment_refunds` holds refund lifecycle (`refund_trans_id`
+  unique, `refund_ref_id` unique, `status`, `applied_at`).
+  `payments.method` accepts `sslcommerz` in addition to the prior methods.
 
 ### 4.3 `lease_rent_revisions` — `…000009_create_lease_rent_revisions_table.php`
 

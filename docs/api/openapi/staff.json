@@ -4444,11 +4444,15 @@
                                                     },
                                                     "label": {
                                                         "type": "string"
+                                                    },
+                                                    "gateway": {
+                                                        "type": "string"
                                                     }
                                                 },
                                                 "required": [
                                                     "value",
-                                                    "label"
+                                                    "label",
+                                                    "gateway"
                                                 ]
                                             }
                                         }
@@ -4656,6 +4660,294 @@
                                                 "size",
                                                 "uploaded_at",
                                                 "url"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/payments/{payment}/refunds": {
+            "post": {
+                "operationId": "paymentRefund.store",
+                "tags": [
+                    "PaymentRefund"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePaymentRefundRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Refund initiated."
+                                        },
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "paymentRefund.index",
+                "tags": [
+                    "PaymentRefund"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total"
+                                            ]
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": "string"
+                                                },
+                                                "last": {
+                                                    "type": "string"
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "links"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/payment-refunds/{paymentRefund}": {
+            "get": {
+                "operationId": "paymentRefund.show",
+                "tags": [
+                    "PaymentRefund"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentRefund",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment refund ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "payment_id": {
+                                                    "type": "integer"
+                                                },
+                                                "refund_trans_id": {
+                                                    "type": "string"
+                                                },
+                                                "refund_ref_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": "string"
+                                                },
+                                                "remarks": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "applied": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "payment_id",
+                                                "refund_trans_id",
+                                                "refund_ref_id",
+                                                "amount",
+                                                "remarks",
+                                                "status",
+                                                "applied",
+                                                "created_at"
                                             ]
                                         }
                                     },
@@ -6634,6 +6926,219 @@
                 }
             }
         },
+        "/payments/sslcommerz/session": {
+            "post": {
+                "operationId": "sslCommerz.store",
+                "tags": [
+                    "SslCommerz"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePaymentSessionRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "SSLCommerz session created."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "tran_id": {
+                                                    "type": "string"
+                                                },
+                                                "lease_id": {
+                                                    "type": "integer"
+                                                },
+                                                "rent_charge_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": "string"
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "method": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "session_key": {},
+                                                "redirect_url": {},
+                                                "logo": {}
+                                            },
+                                            "required": [
+                                                "id",
+                                                "tran_id",
+                                                "lease_id",
+                                                "rent_charge_id",
+                                                "amount",
+                                                "currency",
+                                                "method",
+                                                "status",
+                                                "created_at",
+                                                "session_key",
+                                                "redirect_url",
+                                                "logo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/payments/sslcommerz/sessions/{paymentSession}": {
+            "get": {
+                "operationId": "sslCommerz.show",
+                "tags": [
+                    "SslCommerz"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentSession",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payment session ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "tran_id": {
+                                                    "type": "string"
+                                                },
+                                                "lease_id": {
+                                                    "type": "integer"
+                                                },
+                                                "rent_charge_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": "string"
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "method": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "tran_id",
+                                                "lease_id",
+                                                "rent_charge_id",
+                                                "amount",
+                                                "currency",
+                                                "method",
+                                                "status",
+                                                "created_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/tenant-documents/{document}/serve": {
             "get": {
                 "operationId": "staff.tenant-documents.serve",
@@ -7812,7 +8317,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.user.update_93",
+                "operationId": "v1.user.update_98",
                 "tags": [
                     "User"
                 ],
@@ -7891,7 +8396,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.user.update_94",
+                "operationId": "v1.user.update_99",
                 "tags": [
                     "User"
                 ],
@@ -9076,6 +9581,27 @@
                 ],
                 "title": "StoreOrganizationRenterRequest"
             },
+            "StorePaymentRefundRequest": {
+                "type": "object",
+                "properties": {
+                    "organization_id": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "minimum": 0.01
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "amount",
+                    "remarks"
+                ],
+                "title": "StorePaymentRefundRequest"
+            },
             "StorePaymentRequest": {
                 "type": "object",
                 "properties": {
@@ -9107,6 +9633,7 @@
                             "bank_transfer",
                             "bkash",
                             "nagad",
+                            "sslcommerz",
                             "card",
                             "ach",
                             "check",
@@ -9133,6 +9660,62 @@
                     "method"
                 ],
                 "title": "StorePaymentRequest"
+            },
+            "StorePaymentSessionRequest": {
+                "type": "object",
+                "properties": {
+                    "organization_id": {
+                        "type": "string"
+                    },
+                    "lease_id": {
+                        "type": "integer"
+                    },
+                    "rent_charge_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": "number",
+                        "minimum": 10,
+                        "maximum": 500000
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "BDT"
+                        ]
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "sslcommerz",
+                            "bkash",
+                            "nagad",
+                            "bank_transfer"
+                        ]
+                    },
+                    "paid_by_user_id": {
+                        "type": "integer"
+                    },
+                    "paid_by_tenant_id": {
+                        "type": "integer"
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "lease_id",
+                    "amount",
+                    "method"
+                ],
+                "title": "StorePaymentSessionRequest"
             },
             "StorePropertyRequest": {
                 "type": "object",

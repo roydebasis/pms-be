@@ -69,6 +69,12 @@ class Payment extends Model
         return $this->hasMany(PaymentProof::class);
     }
 
+    /** @return HasMany<PaymentRefund> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(PaymentRefund::class);
+    }
+
     /**
      * DQ-05: a payment may be made by staff or by a renter. Two nullable FKs
      * keep the schema portable across MySQL and SQLite.

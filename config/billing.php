@@ -35,10 +35,27 @@ return [
         'bank_transfer' => 'Bank transfer',
         'bkash' => 'bKash',
         'nagad' => 'Nagad',
+        'sslcommerz' => 'SSLCommerz',
         'card' => 'Card',
         'ach' => 'ACH',
         'check' => 'Check',
         'other' => 'Other',
+    ],
+
+    /*
+    | Frontend chooses the gateway explicitly via the payment method. Null
+    | means an offline/manual method with no gateway session.
+    */
+    'gateway_map' => [
+        'card' => 'stripe',
+        'sslcommerz' => 'sslcommerz',
+        'bkash' => 'sslcommerz',
+        'nagad' => 'sslcommerz',
+        'bank_transfer' => 'sslcommerz',
+        'cash' => null,
+        'ach' => null,
+        'check' => null,
+        'other' => null,
     ],
 
     'payment_proof' => [

@@ -9,12 +9,12 @@
 
 ## 1. Current phase
 
-**F-30 released — all planned features F-00…F-30 are complete.**
+**F-31 released — SSLCommerz gateway complete.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-30 on 2026-11-28.
+  F-22…F-31 on 2026-11-28.
 - No planned feature remains. Future work requires a new product decision.
 
 ---
@@ -54,6 +54,7 @@
 | F-28 | Document categories & tenant NID | **Released 2026-11-28** | Categories, hidden NID, scoped docs, rechecked URLs |
 | F-29 | General audit & timeline | **Released 2026-11-28** | Append-only events, redaction, staff/renter timelines, pruning |
 | F-30 | Localization & BD defaults | **Released 2026-11-28** | BDT default, per-org override, VAT, ISO dates, currency-safe balances |
+| F-31 | SSLCommerz gateway | **Released 2026-11-28** | Hosted sessions, IPN + validation, reconciliation, refunds |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -105,7 +106,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 136 passed / 538 assertions (2026-11-28) |
+| `php artisan test --compact` | 144 passed / 585 assertions (2026-11-28) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -143,3 +144,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-28 | F-23 released: hardening & release readiness; 113 tests / 393 assertions green |
 | 2026-11-28 | F-24…F-27 released: expenses, reports/exports, vacancy, payment proof; 125 tests / 479 assertions green |
 | 2026-11-28 | F-28…F-30 released: document categories/NID, audit trail, localization; 136 tests / 538 assertions green |
+| 2026-11-28 | F-31 released: SSLCommerz gateway + refunds; 144 tests / 585 assertions green |

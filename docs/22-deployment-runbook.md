@@ -46,10 +46,28 @@ Demo seed data (`php artisan db:seed`) is optional and must never be used in pro
   ```
 - Scheduled commands: `renter:expire-invitations` (hourly),
   `support:expire-grants` (hourly), `reminders:rent-due` (daily 08:00),
-  `reminders:lease-expiry` (daily 08:30), `audit:prune` (daily 03:00), plus
-  rent/invoice jobs from earlier releases.
+  `reminders:lease-expiry` (daily 08:30), `audit:prune` (daily 03:00),
+  `payments:reconcile-sslcommerz` and
+  `payments:refresh-sslcommerz-refunds` (both hourly), plus rent/invoice jobs
+  from earlier releases.
 - `Model::preventLazyLoading()` is enabled outside production. In production it
   is off; N+1 regressions are caught by CI instead.
+
+## SSLCommerz (F-31)
+
+- Set `SSLCZ_TESTMODE`, `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD`,
+  `SSLCZ_SUCCESS_URL`, `SSLCZ_FAIL_URL`, `SSLCZ_CANCEL_URL`, `SSLCZ_IPN_URL`,
+  `SSLCZ_TIMEOUT`, `SSLCZ_RISK_HOLD` in `.env` (see `.env.example`). Never
+  commit real credentials. Use matching sandbox/live store ids.
+- Register the IPN URL in the SSLCommerz merchant panel as well as in
+  `SSLCZ_IPN_URL`. It must be publicly reachable over HTTPS with no session or
+  CSRF requirement.
+- Firewall: sandbox allow outbound `103.26.139.87`; live allow
+  `103.26.139.81`, `103.26.139.148`, `103.132.153.81`, `103.132.153.148`.
+  TLS 1.2+ is required; verify with
+  `curl "https://sandbox.sslcommerz.com/public/tls/" -v`.
+- Verify settlement with the hourly reconciliation/refund commands; an IPN is
+  authoritative only after Order Validation API confirmation.
 
 ## CI
 

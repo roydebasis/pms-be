@@ -18,6 +18,7 @@ final class AuditRecorder
         'password', 'password_confirmation', 'token', 'api_token', 'api_key',
         'secret', 'client_secret', 'nid', 'authorization', 'signature',
         'remember_token', 'plain_text_token', 'client_secret',
+        'store_passwd', 'store_password', 'verify_sign', 'sessionkey', 'val_id',
     ];
 
     /**

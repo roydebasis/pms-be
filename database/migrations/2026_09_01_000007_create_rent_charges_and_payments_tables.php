@@ -34,7 +34,7 @@ return new class extends Migration
             $table->foreignId('paid_by_tenant_id')->nullable()->after('paid_by_user_id')->constrained('tenants')->nullOnDelete();
             $table->decimal('amount', 10, 2);
             $table->string('currency', 3)->default('BDT');
-            $table->enum('method', ['card', 'ach', 'cash', 'check', 'bank_transfer', 'bkash', 'nagad', 'other'])->default('card');
+            $table->enum('method', ['card', 'ach', 'cash', 'check', 'bank_transfer', 'bkash', 'nagad', 'sslcommerz', 'other'])->default('card');
             $table->enum('status', ['pending', 'succeeded', 'failed', 'refunded'])->default('pending');
             $table->string('stripe_payment_intent_id')->nullable()->index();
             $table->string('stripe_charge_id')->nullable()->index();

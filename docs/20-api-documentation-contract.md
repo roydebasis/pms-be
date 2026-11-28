@@ -170,6 +170,7 @@ Accept: application/json
 | Enums | exact lowercase strings as in the enum cases — document every allowed value in the endpoint file |
 | Pagination | F-23: `?page=` (1-based); `per_page` fixed at 20 in v1. `data` is the item array; `meta` has `current_page`, `last_page`, `per_page`, `total`; `links` has `first`, `last`, `prev`, `next` |
 | Filtering | query params only; unknown org/lease ids return an empty page, never data from another scope |
+| Gateway selection (F-31) | method catalogue returns `{value, label, gateway}`; frontend posts `method` to select `stripe` or `sslcommerz`; gateway redirects are advisory and IPN + validation are authoritative |
 | Idempotency | mutating endpoints that may be retried accept `Idempotency-Key`; document supported endpoints explicitly |
 | Write responses | `201` for creates, `200` for updates/deletes, full resource in `data` |
 | Token in URL | **never** — invitation tokens go in the request body, never query strings or logs |
