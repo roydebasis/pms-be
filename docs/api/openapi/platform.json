@@ -9,6 +9,11 @@
             "url": "http://localhost:8000/api/v1/platform"
         }
     ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
     "paths": {
         "/me": {
             "get": {
@@ -110,9 +115,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -311,9 +317,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -776,9 +783,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -1016,16 +1024,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This grant is no longer active."
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -1042,6 +1062,12 @@
         }
     },
     "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        },
         "schemas": {
             "PlanMetadata": {
                 "type": "object",
@@ -1260,13 +1286,28 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Error overview."
+                                    "description": "Human-readable summary."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
-                                "message"
+                                "status",
+                                "error_code",
+                                "message",
+                                "errors"
                             ]
                         }
                     }
@@ -1279,13 +1320,28 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Error overview."
+                                    "description": "Human-readable summary."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
-                                "message"
+                                "status",
+                                "error_code",
+                                "message",
+                                "errors"
                             ]
                         }
                     }
@@ -1298,22 +1354,26 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Errors overview."
+                                    "description": "Human-readable summary."
                                 },
                                 "errors": {
                                     "type": "object",
-                                    "description": "A detailed description of each field that failed validation.",
-                                    "additionalProperties": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        }
-                                    }
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
+                                "status",
+                                "error_code",
                                 "message",
                                 "errors"
                             ]

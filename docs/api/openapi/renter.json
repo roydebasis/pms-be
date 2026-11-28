@@ -9,6 +9,11 @@
             "url": "http://localhost:8000/api/v1/renter"
         }
     ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
     "paths": {
         "/audit-events": {
             "get": {
@@ -33,9 +38,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -227,18 +233,19 @@
                                     "properties": {
                                         "status": {
                                             "type": "string",
-                                            "const": "error"
+                                            "description": "Always \"error\"."
                                         },
                                         "error_code": {
                                             "type": "string",
-                                            "const": "INVITATION_INVALID"
+                                            "description": "Stable machine-readable error code."
                                         },
                                         "message": {
                                             "type": "string",
-                                            "const": "This invitation is no longer available."
+                                            "description": "Human-readable summary."
                                         },
                                         "errors": {
-                                            "type": "string"
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
@@ -273,7 +280,8 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/auth/verify/{tenant}": {
@@ -355,7 +363,8 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/payments": {
@@ -381,9 +390,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -617,9 +627,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -739,16 +750,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -757,7 +780,8 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/leases/{lease}/documents": {
@@ -794,9 +818,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -962,9 +987,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -1262,9 +1288,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -1555,9 +1582,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -1786,16 +1814,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -1804,7 +1844,8 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/payment-methods": {
@@ -2204,16 +2245,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "Only pending invitations can be resent."
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -2286,16 +2339,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "Only pending invitations can be cancelled."
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -2364,16 +2429,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -2382,7 +2459,8 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/documents/tenant": {
@@ -2408,9 +2486,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -2517,9 +2596,10 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "string"
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "description": "An item returned by this endpoint."
                                             }
                                         },
                                         "meta": {
@@ -2809,6 +2889,12 @@
         }
     },
     "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        },
         "schemas": {
             "RentChargeResource": {
                 "type": "object",
@@ -3072,13 +3158,28 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Error overview."
+                                    "description": "Human-readable summary."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
-                                "message"
+                                "status",
+                                "error_code",
+                                "message",
+                                "errors"
                             ]
                         }
                     }
@@ -3091,22 +3192,26 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Errors overview."
+                                    "description": "Human-readable summary."
                                 },
                                 "errors": {
                                     "type": "object",
-                                    "description": "A detailed description of each field that failed validation.",
-                                    "additionalProperties": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        }
-                                    }
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
+                                "status",
+                                "error_code",
                                 "message",
                                 "errors"
                             ]
@@ -3121,13 +3226,28 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "description": "Always \"error\"."
+                                },
+                                "error_code": {
+                                    "type": "string",
+                                    "description": "Stable machine-readable error code."
+                                },
                                 "message": {
                                     "type": "string",
-                                    "description": "Error overview."
+                                    "description": "Human-readable summary."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "Validation or error details."
                                 }
                             },
                             "required": [
-                                "message"
+                                "status",
+                                "error_code",
+                                "message",
+                                "errors"
                             ]
                         }
                     }

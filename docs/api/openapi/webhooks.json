@@ -365,18 +365,19 @@
                                     "properties": {
                                         "status": {
                                             "type": "string",
-                                            "const": "error"
+                                            "description": "Always \"error\"."
                                         },
                                         "error_code": {
                                             "type": "string",
-                                            "const": "NOT_FOUND"
+                                            "description": "Stable machine-readable error code."
                                         },
                                         "message": {
                                             "type": "string",
-                                            "const": "Lease not found."
+                                            "description": "Human-readable summary."
                                         },
                                         "errors": {
-                                            "type": "string"
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [
@@ -398,18 +399,19 @@
                                     "properties": {
                                         "status": {
                                             "type": "string",
-                                            "const": "error"
+                                            "description": "Always \"error\"."
                                         },
                                         "error_code": {
                                             "type": "string",
-                                            "const": "VALIDATION_ERROR"
+                                            "description": "Stable machine-readable error code."
                                         },
                                         "message": {
                                             "type": "string",
-                                            "const": "Invalid webhook signature."
+                                            "description": "Human-readable summary."
                                         },
                                         "errors": {
-                                            "type": "string"
+                                            "type": "object",
+                                            "description": "Validation or error details."
                                         }
                                     },
                                     "required": [

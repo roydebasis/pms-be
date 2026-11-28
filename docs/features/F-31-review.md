@@ -16,6 +16,11 @@ routed through SSLCommerz; Stripe stays available for `card`. Sensitive keys
 (`store_passwd`, `verify_sign`, `sessionkey`, `val_id`) are redacted from audit
 events.
 
+OpenAPI follow-up: Scramble now emits bearer security for all authenticated
+surfaces (webhooks remain public), `data` as a typed array for every list
+endpoint, and the real `{status, error_code, message, errors}` error envelope
+on all four generated documents.
+
 Verification: 8 tests / 47 assertions; full suite 144 tests / 585 assertions;
 Pint green. MySQL `migrate --pretend` confirmed valid `CREATE TABLE` syntax
 after removing `after()` from two create-table migrations (SQLite had ignored

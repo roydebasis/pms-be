@@ -2,6 +2,9 @@
 
 Canonical narrative: [doc 20](../20-api-documentation-contract.md).
 Generated machine-readable contracts: [`openapi/`](openapi/) (created by F-00).
+All four generated documents include bearer security for authenticated surfaces
+and the real error envelope (`status`, `error_code`, `message`, `errors`); list
+responses declare `data` as an array of items.
 
 ## Surfaces
 

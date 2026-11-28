@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
             SessionPaymentGateway::class,
             SslCommerzGateway::class,
         );
+
     }
 
     public function boot(): void

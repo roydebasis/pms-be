@@ -37,16 +37,21 @@ class ApiResponse
      * List endpoints use one envelope: `data` is always the item array, with
      * pagination state in top-level `meta` and `links`.
      *
-     * @param  LengthAwarePaginator<mixed>  $paginator
+     * @template T
+     *
+     * @param  LengthAwarePaginator<T>  $paginator
      */
     public static function paginated(
         LengthAwarePaginator $paginator,
         string $message = 'Success'
     ): JsonResponse {
+        /** @var list<T> $items */
+        $items = $paginator->items();
+
         return response()->json([
             'status' => 'success',
             'message' => $message,
-            'data' => $paginator->items(),
+            'data' => $items,
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),
