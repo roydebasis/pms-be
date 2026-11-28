@@ -1,10 +1,10 @@
-# 01 — Vision, Scope and Glossary
+# 01 â€” Vision, Scope and Glossary
 
 ## 1. Product vision
 
 > One platform that lets a property-management business run **all of its client
-> companies, properties and tenants** from a single account — with correct,
-> auditable rent and payment history — and lets each renter self-serve their own
+> companies, properties and tenants** from a single account â€” with correct,
+> auditable rent and payment history â€” and lets each renter self-serve their own
 > lease, invoices and payments.
 
 Zoniq is a **multi-tenant SaaS** where the "tenant" of the software is a
@@ -32,7 +32,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
 > property-management domain this reads as *management-company accounts* owning
 > multiple client companies. The current schema models one `organization_id` per
 > staff user, i.e. **one active company per user**. Supporting "multiple companies
-> under one login" requires either (a) a user ↔ organization membership table,
+> under one login" requires either (a) a user â†” organization membership table,
 > or (b) an explicit "switch organization" mechanism that changes the user's
 > `organization_id`. See [13-gaps-and-open-questions.md](13-gaps-and-open-questions.md).
 
@@ -77,7 +77,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
 | ID | Goal |
 |----|------|
 | G-1 | Support many independent property-management companies in one deployment with **hard row-level data isolation**. |
-| G-2 | Let an org manage an unlimited hierarchy: Organization → Property → Unit → Lease → Renter(s). |
+| G-2 | Let an org manage an unlimited hierarchy: Organization â†’ Property â†’ Unit â†’ Lease â†’ Renter(s). |
 | G-3 | Keep a complete, immutable **history of rent rates** so historical invoices never change when rent is increased. |
 | G-4 | Support **partial, online (Stripe) and manual** payments with a clear payment/charge state model. |
 | G-5 | Automate rent increments with `auto` and `manual_approval` policies, with an auditable review step and renter notification. |
@@ -97,7 +97,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
 - Automated late-fee calculation and posting (fields exist; the job/rule is not implemented).
 - A full reporting/BI module (dashboard endpoint is stubbed).
 - Mobile native apps (Sanctum tokens make them possible later, not planned now).
-- Changing application code as part of this step — this deliverable is **specification only**.
+- Changing application code as part of this step â€” this deliverable is **specification only**.
 
 ## 6. Subscription / commercial model
 
@@ -108,7 +108,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
   the trial end is in the future.
 - A `CheckPlanStatus` middleware exists to block requests after plan expiry /
   credit exhaustion, but (as written) references columns that do not exist and is
-  **not attached to any route** — see document 13. The intended behaviour is
+  **not attached to any route** â€” see document 13. The intended behaviour is
   `402 PLAN_EXPIRED` / `402 INSUFFICIENT_CREDIT`.
 
 ## 7. High-level solution shape
@@ -117,7 +117,7 @@ The word **"tenant"** is overloaded, so this specification fixes the terms:
 Browser / SPA
    | Bearer token (Sanctum) or stateful session cookie
    v
-/api/v1  (routes/api_v1.php)   --auth:sanctum-->
+/api/v1  (routes/v1/api_v1.php)   --auth:sanctum-->
    Controllers  --authorize()-->  Policies  --can()-->  Spatie roles/permissions
        |
        +--> Actions (one business operation each)
@@ -139,7 +139,7 @@ Browser / SPA
 | **Override** | A manager's edited increment amount at review time: `fixed` (absolute new rent) or `percentage` (applied to `current_rent`). |
 | **Primary tenant** | `lease_renters.renter_role = primary`; the main renter on a lease (e.g. for notices). |
 | **SLA** | Target resolution time for a maintenance request by priority: emergency 4h, high 24h, medium 72h, low 168h. |
-| **Manual payment** | A payment recorded by staff for offline money (cash, check, other) — or `card` entered manually; no Stripe intent required. |
+| **Manual payment** | A payment recorded by staff for offline money (cash, check, other) â€” or `card` entered manually; no Stripe intent required. |
 | **Online payment** | A Stripe PaymentIntent created by the API; `stripe_payment_intent_id`/`stripe_charge_id` recorded for idempotency. |
 | **Partial payment** | A payment whose `amount` is less than the charge balance; charge becomes `partial` until `amount_paid` reaches `amount_due + late_fee_applied`. |
 | **Global scope** | Eloquent scope from `BelongsToOrganization` that automatically filters every query by the authenticated user's `organization_id`. |

@@ -1,21 +1,21 @@
-# F-04 — Implementation plan
+# F-04 â€” Implementation plan
 
 > **Status: implementing** after `proceed with F-04`.
 
 ## Files to create / modify
 
-1. **Migrations** — `create_plans_table`, `add_plan_id_to_organizations_table`.
-2. **Model/factory/seeder** — `Plan`, `PlanFactory`, `PlanSeeder` (wired into
+1. **Migrations** â€” `create_plans_table`, `add_plan_id_to_organizations_table`.
+2. **Model/factory/seeder** â€” `Plan`, `PlanFactory`, `PlanSeeder` (wired into
    `DatabaseSeeder`).
-3. **Read models** — `app/Modules/Platform/ReadModels/OrganizationMetadata.php`
+3. **Read models** â€” `app/Modules/Platform/ReadModels/OrganizationMetadata.php`
    and `PlanMetadata.php`, each with an explicit `toArray()`.
-4. **Service** — `PlatformMetadataService` for grant-scoped organization lookup.
-5. **Controllers + FormRequests** — `OrganizationsController`, `PlansController`,
+4. **Service** â€” `PlatformMetadataService` for grant-scoped organization lookup.
+5. **Controllers + FormRequests** â€” `OrganizationsController`, `PlansController`,
    `StorePlanRequest`, `UpdatePlanRequest` under `Api/V1/Platform`.
-6. **Routes** — index/show organizations and plans; plan CRUD in
-   `routes/api_v1_platform.php`, guarded by `platform.ability:*`.
-7. **Tests** — `tests/Feature/PlatformMetadataTest.php`.
-8. **Docs** — `docs/api/F-04-platform-metadata.md`, docs 04, review, status files.
+6. **Routes** â€” index/show organizations and plans; plan CRUD in
+   `routes/v1/api_v1_platform.php`, guarded by `platform.ability:*`.
+7. **Tests** â€” `tests/Feature/PlatformMetadataTest.php`.
+8. **Docs** â€” `docs/api/F-04-platform-metadata.md`, docs 04, review, status files.
 
 ## Sequence
 

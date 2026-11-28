@@ -1,26 +1,26 @@
-# F-01 — Implementation plan
+# F-01 â€” Implementation plan
 
 > **Status: implementing** after `proceed with F-01`.
 
 ## Files to create / modify
 
-1. **Migrations** — `create_platform_admins_table`, `create_support_grants_table`,
+1. **Migrations** â€” `create_platform_admins_table`, `create_support_grants_table`,
    `remove_is_platform_admin_from_users_table`.
-2. **Enum** — `app/Enums/PlatformAdminRole.php` (`admin`/`lead`/`agent`).
-3. **Shared ability registry** — `app/Shared/Authorization/PlatformAbilities.php`.
-4. **Models + factories** — `app/Models/PlatformAdmin.php`, `app/Models/SupportGrant.php`,
+2. **Enum** â€” `app/Enums/PlatformAdminRole.php` (`admin`/`lead`/`agent`).
+3. **Shared ability registry** â€” `app/Shared/Authorization/PlatformAbilities.php`.
+4. **Models + factories** â€” `app/Models/PlatformAdmin.php`, `app/Models/SupportGrant.php`,
    matching factories, `database/seeders/PlatformAdminSeeder.php`.
-5. **Config** — `config/platform.php` (role→ability map, optional env bootstrap).
-6. **Auth** — add `platform` guard/provider/broker in `config/auth.php`.
-7. **Middleware** — `app/Http/Middleware/AuthenticatePlatform.php`, registered as
+5. **Config** â€” `config/platform.php` (roleâ†’ability map, optional env bootstrap).
+6. **Auth** â€” add `platform` guard/provider/broker in `config/auth.php`.
+7. **Middleware** â€” `app/Http/Middleware/AuthenticatePlatform.php`, registered as
    `platform.ability` in `bootstrap/app.php`.
-8. **Controller** — `app/Http/Controllers/Api/V1/Platform/MeController.php`.
-9. **Route** — `GET /api/v1/platform/me` in `routes/api_v1_platform.php`.
-10. **Bypass removal** — `AppServiceProvider` `Gate::before` removed, explicit
+8. **Controller** â€” `app/Http/Controllers/Api/V1/Platform/MeController.php`.
+9. **Route** â€” `GET /api/v1/platform/me` in `routes/v1/api_v1_platform.php`.
+10. **Bypass removal** â€” `AppServiceProvider` `Gate::before` removed, explicit
     ability definitions added; `User` legacy field/cast/method removed;
     `DatabaseSeeder`, `Role` docblock and permission migration comment updated.
-11. **Tests** — `tests/Feature/PlatformAdminTest.php`.
-12. **Docs** — `docs/api/F-01-platform-identity.md`, review record, status files.
+11. **Tests** â€” `tests/Feature/PlatformAdminTest.php`.
+12. **Docs** â€” `docs/api/F-01-platform-identity.md`, review record, status files.
 
 ## Sequence
 

@@ -1,4 +1,4 @@
-# F-00 — Implementation plan
+# F-00 â€” Implementation plan
 
 > **Status: RELEASED 2026-11-27.** Implemented after `approved F-00 plan`;
 > review verdict `APPROVED` in [F-00-review.md](F-00-review.md).
@@ -9,15 +9,15 @@
 
 | File | Action |
 |------|--------|
-| `app/Modules/README.md` | Create — map of modules, ownership, allowed cross-module dependencies |
-| `app/Modules/Identity/README.md` | Create — owns staff users, platform admins, guards, tokens |
-| `app/Modules/Organization/README.md` | Create — owns organizations, plans, memberships, active-org context |
-| `app/Modules/Tenancy/README.md` | Create — owns properties/units/leases/renters/occupants/guarantors/invitations/access |
-| `app/Modules/Billing/README.md` | Create — owns charges, invoices, payments, increments |
-| `app/Modules/Support/README.md` | Create — owns tickets, SLA, support grants |
-| `app/Modules/Platform/README.md` | Create — owns metadata projections and `platform.*` abilities |
-| `app/Modules/Expense/README.md` | Create — owns expenses, categories and receipts (F-24) |
-| `app/Modules/Reporting/README.md` | Create — owns reports, aggregations and CSV/Excel exports (F-25) |
+| `app/Modules/README.md` | Create â€” map of modules, ownership, allowed cross-module dependencies |
+| `app/Modules/Identity/README.md` | Create â€” owns staff users, platform admins, guards, tokens |
+| `app/Modules/Organization/README.md` | Create â€” owns organizations, plans, memberships, active-org context |
+| `app/Modules/Tenancy/README.md` | Create â€” owns properties/units/leases/renters/occupants/guarantors/invitations/access |
+| `app/Modules/Billing/README.md` | Create â€” owns charges, invoices, payments, increments |
+| `app/Modules/Support/README.md` | Create â€” owns tickets, SLA, support grants |
+| `app/Modules/Platform/README.md` | Create â€” owns metadata projections and `platform.*` abilities |
+| `app/Modules/Expense/README.md` | Create â€” owns expenses, categories and receipts (F-24) |
+| `app/Modules/Reporting/README.md` | Create â€” owns reports, aggregations and CSV/Excel exports (F-25) |
 
 Each README is ~10 lines: responsibility, owns/does not own, allowed imports,
 which future feature IDs populate it. No domain classes are moved in F-00.
@@ -27,7 +27,7 @@ which future feature IDs populate it. No domain classes are moved in F-00.
 | File | Action |
 |------|--------|
 | `app/Shared/ApiResponse.php` | Move from `app/Support/ApiResponse.php`; namespace `App\Shared`; **body unchanged** |
-| `app/Shared/README.md` | Create — defines what belongs in Shared (response envelope, clock, money, tenancy scope, authorization primitives) and what does not |
+| `app/Shared/README.md` | Create â€” defines what belongs in Shared (response envelope, clock, money, tenancy scope, authorization primitives) and what does not |
 | `app/Support/` | Remove after the move |
 
 Import updates (9 files, namespace-only changes):
@@ -40,41 +40,41 @@ Import updates (9 files, namespace-only changes):
 
 | File | Action |
 |------|--------|
-| `config/renter.php` | Create — `invitation_ttl_days`, `invitation_max_attempts`, `access_grace_days`, `documents.signed_url_ttl_minutes`, `audit.retention_days` |
-| `config/billing.php` | Create — `invoice.day_of_month`, `invoice.time`, `invoice.max_attempts`, `invoice.retry_minutes`, `increment.proposal_lead_days` |
-| `config/localization.php` | Create — `currency = BDT`, `currency_per_org`, `locale = en`, `date_format`, `vat.enabled/rate`, `sms.enabled` (AD-12) |
+| `config/renter.php` | Create â€” `invitation_ttl_days`, `invitation_max_attempts`, `access_grace_days`, `documents.signed_url_ttl_minutes`, `audit.retention_days` |
+| `config/billing.php` | Create â€” `invoice.day_of_month`, `invoice.time`, `invoice.max_attempts`, `invoice.retry_minutes`, `increment.proposal_lead_days` |
+| `config/localization.php` | Create â€” `currency = BDT`, `currency_per_org`, `locale = en`, `date_format`, `vat.enabled/rate`, `sms.enabled` (AD-12) |
 
 Values and meaning are recorded in
-[F-00 §10](F-00-module-skeleton.md#10-configuration). No consumer reads them yet.
+[F-00 Â§10](F-00-module-skeleton.md#10-configuration). No consumer reads them yet.
 All specification examples already use `BDT` per AD-12.
 
 ### 4. Route files and four surfaces (AD-03)
 
 | File | Action |
 |------|--------|
-| `routes/api_v1_renter.php` | Create — empty file with a header comment; routes arrive in F-11…F-20 |
-| `routes/api_v1_platform.php` | Create — empty; F-01/F-04 |
-| `routes/api_v1_webhooks.php` | Create — empty; F-14 |
+| `routes/v1/api_v1_renter.php` | Create â€” empty file with a header comment; routes arrive in F-11â€¦F-20 |
+| `routes/v1/api_v1_platform.php` | Create â€” empty; F-01/F-04 |
+| `routes/v1/api_v1_webhooks.php` | Create â€” empty; F-14 |
 | `bootstrap/app.php` | Add three `Route::middleware('api')->prefix(...)->group(...)` registrations alongside the existing `api/v1` group |
 
 After registration, run `php artisan route:clear` (stale route cache has
 already caused false 404s in this project). No route is added to any file.
 
-### 5. API documentation tooling (AD-11 → Scramble)
+### 5. API documentation tooling (AD-11 â†’ Scramble)
 
 | File | Action |
 |------|--------|
 | `composer.json` / `composer.lock` | `composer require --dev dedoc/scramble:^0.13.55 --no-interaction` |
-| `app/Providers/ApiDocumentationServiceProvider.php` | Create — configure four named Scramble APIs with non-overlapping route resolvers and expose paths |
+| `app/Providers/ApiDocumentationServiceProvider.php` | Create â€” configure four named Scramble APIs with non-overlapping route resolvers and expose paths |
 | `bootstrap/providers.php` | Register the new provider |
 | `config/scramble.php` | Publish via `php artisan vendor:publish --tag=scramble-config`, then set `api_path` to `api/v1` and keep docs routes local-only |
-| `docs/api/_conventions.md` | Created during spec freeze — short agent-readable mirror of doc 20 conventions; keep in sync |
+| `docs/api/_conventions.md` | Created during spec freeze â€” short agent-readable mirror of doc 20 conventions; keep in sync |
 | `docs/api/openapi/staff.json` | Generate via `php artisan scramble:export --path=docs/api/openapi/staff.json` |
 | `docs/api/openapi/renter.json` | Generate via `--api=renter` |
 | `docs/api/openapi/platform.json` | Generate via `--api=platform` |
 | `docs/api/openapi/webhooks.json` | Generate via `--api=webhooks` |
 | `composer.json` scripts | Add `docs:api` running the four export commands in sequence |
-| docs 18 §2 / doc 20 §7 | Mark **AD-11 resolved: Scramble** (free MIT core, Boost-integrated) |
+| docs 18 Â§2 / doc 20 Â§7 | Mark **AD-11 resolved: Scramble** (free MIT core, Boost-integrated) |
 
 Provider design:
 
@@ -91,7 +91,7 @@ Docs UI/JSON routes remain protected by Scramble's local-environment gate.
 multiple doc sets, but Scramble generates OpenAPI 3.1 from code with no
 annotations, exposes `scramble:export` / `scramble:analyze` for agent
 verification, and has an official Laravel Boost integration (`scramble-development`
-skill) — Boost is already installed here. Scribe produces excellent human HTML
+skill) â€” Boost is already installed here. Scribe produces excellent human HTML
 docs but its OpenAPI output is secondary and it has no equivalent agent
 verification loop. Laravel Boost itself is **not** an API doc generator; it is
 already installed and stays as the agent-context layer.
@@ -100,7 +100,7 @@ already installed and stays as the agent-context layer.
 
 | File | Action |
 |------|--------|
-| `tests/Feature/ProjectStructureTest.php` | Create — structure/config/environment tests (see below) |
+| `tests/Feature/ProjectStructureTest.php` | Create â€” structure/config/environment tests (see below) |
 | `docs/features/F-00-review.md` | Create in step 6 of the feature loop by the reviewer agent |
 | `docs/README.md` | Add `docs/features/`, `docs/api/` and the OpenAPI exports to the document map |
 
@@ -154,12 +154,12 @@ no paths until later features add endpoints. Enable it in F-04.
 
 **None.** All decisions are accepted and finalized:
 
-- AD-01…AD-14 accepted ([doc 18 §2](../18-feature-release-plan.md#2-accepted-architecture-decisions-recorded-2026-11-25)); AD-11 = Scramble, AD-12 = BDT/localization, AD-13 = Release 6, AD-14 = `delivery_status`.
-- Source-document decisions accepted and closed ([doc 21 §4](../21-source-document-coverage-audit.md#4-decision-register)).
+- AD-01â€¦AD-14 accepted ([doc 18 Â§2](../18-feature-release-plan.md#2-accepted-architecture-decisions-recorded-2026-11-25)); AD-11 = Scramble, AD-12 = BDT/localization, AD-13 = Release 6, AD-14 = `delivery_status`.
+- Source-document decisions accepted and closed ([doc 21 Â§4](../21-source-document-coverage-audit.md#4-decision-register)).
 - Smart/fuzzy payment matching and predictive vacancy insights removed from scope; no decision required.
 - Living status is in [PROGRESS.md](../PROGRESS.md).
 
 ## Approval required
 
 Reply **`approved F-00 plan`** to begin implementation, or list changes.
-Implementation will stop immediately at any [doc 19 §9 stop rule](../../19-agentic-delivery-workflow.md#9-stop-rules-agent-must-halt-and-ask).
+Implementation will stop immediately at any [doc 19 Â§9 stop rule](../../19-agentic-delivery-workflow.md#9-stop-rules-agent-must-halt-and-ask).

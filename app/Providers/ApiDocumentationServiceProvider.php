@@ -24,6 +24,8 @@ class ApiDocumentationServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $baseUrl = rtrim((string) env('APP_URL', 'http://localhost:8000'), '/');
+
         Scramble::configure()->routes(function (Route $route): bool {
             return str_starts_with($route->uri, 'api/v1/')
                 && ! str_starts_with($route->uri, 'api/v1/renter')
@@ -31,15 +33,24 @@ class ApiDocumentationServiceProvider extends ServiceProvider
                 && ! str_starts_with($route->uri, 'api/v1/webhooks');
         });
 
-        Scramble::registerApi('renter', ['api_path' => 'api/v1/renter'])
+        Scramble::registerApi('renter', [
+            'api_path' => 'api/v1/renter',
+            'servers' => ['Renter' => $baseUrl.'/api/v1/renter'],
+        ])
             ->routes(fn (Route $route): bool => str_starts_with($route->uri, 'api/v1/renter'))
             ->expose(ui: 'docs/renter', document: 'docs/renter.json');
 
-        Scramble::registerApi('platform', ['api_path' => 'api/v1/platform'])
+        Scramble::registerApi('platform', [
+            'api_path' => 'api/v1/platform',
+            'servers' => ['Platform' => $baseUrl.'/api/v1/platform'],
+        ])
             ->routes(fn (Route $route): bool => str_starts_with($route->uri, 'api/v1/platform'))
             ->expose(ui: 'docs/platform', document: 'docs/platform.json');
 
-        Scramble::registerApi('webhooks', ['api_path' => 'api/v1/webhooks'])
+        Scramble::registerApi('webhooks', [
+            'api_path' => 'api/v1/webhooks',
+            'servers' => ['Webhooks' => $baseUrl.'/api/v1/webhooks'],
+        ])
             ->routes(fn (Route $route): bool => str_starts_with($route->uri, 'api/v1/webhooks'))
             ->expose(ui: 'docs/webhooks', document: 'docs/webhooks.json');
 

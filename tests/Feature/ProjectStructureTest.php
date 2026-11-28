@@ -28,7 +28,7 @@ it('exposes the accepted policy defaults through configuration', function () {
 
 it('registers the three additional api route files', function () {
     foreach (['api_v1_renter.php', 'api_v1_platform.php', 'api_v1_webhooks.php'] as $file) {
-        expect(file_exists(base_path("routes/{$file}")))->toBeTrue();
+        expect(file_exists(base_path("routes/v1/{$file}")))->toBeTrue();
     }
 });
 

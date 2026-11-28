@@ -26,28 +26,28 @@ return Application::configure(basePath: dirname(__DIR__))
             // API V1 Routes -> /api/v1/...
             Route::middleware('api')
                 ->prefix('api/v1')
-                ->group(base_path('routes/api_v1.php'));
+                ->group(base_path('routes/v1/api_v1.php'));
 
             // API V1 Renter Routes -> /api/v1/renter/...
             Route::middleware('api')
                 ->prefix('api/v1/renter')
-                ->group(base_path('routes/api_v1_renter.php'));
+                ->group(base_path('routes/v1/api_v1_renter.php'));
 
             // API V1 Platform Routes -> /api/v1/platform/...
             Route::middleware('api')
                 ->prefix('api/v1/platform')
-                ->group(base_path('routes/api_v1_platform.php'));
+                ->group(base_path('routes/v1/api_v1_platform.php'));
 
             // API V1 Webhooks -> /api/v1/webhooks/...
             Route::middleware('api')
                 ->prefix('api/v1/webhooks')
-                ->group(base_path('routes/api_v1_webhooks.php'));
+                ->group(base_path('routes/v1/api_v1_webhooks.php'));
 
             // API V2 Routes -> /api/v2/...
             /**
              Route::middleware('api')
                 ->prefix('api/v2')
-                ->group(base_path('routes/api_v2.php'));
+                ->group(base_path('routes/v2/api_v2.php'));
              **/
         },
     )

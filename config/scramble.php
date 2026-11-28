@@ -120,7 +120,9 @@ return [
      * ],
      * ```
      */
-    'servers' => null,
+    'servers' => [
+        'Staff' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/').'/api/v1',
+    ],
 
     /**
      * Determines how Scramble stores the descriptions of enum cases.

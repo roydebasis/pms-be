@@ -1,7 +1,7 @@
-# F-11 — Implementation plan
+# F-11 â€” Implementation plan
 
 1. `config/auth.php`: `tenant` guard uses Sanctum driver with `tenants` provider.
-2. Renter routes in `routes/api_v1_renter.php` under `auth:tenant` (public
+2. Renter routes in `routes/v1/api_v1_renter.php` under `auth:tenant` (public
    register/verify routes exempt).
 3. FormRequests + controller `Renter/AuthController`, `Renter/InvitationController`.
 4. `AssociateRenterAction` transactional link; verification enforcement.
