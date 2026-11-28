@@ -8,12 +8,9 @@
     "require": {
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
-        "inertiajs/inertia-laravel": "^3.3",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.3",
-        "laravel/scout": "^11.6",
         "laravel/tinker": "^3.0",
-        "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.3",
         "stripe/stripe-php": "^21.3"
     },
@@ -46,9 +43,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
+            "@php artisan migrate --force"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

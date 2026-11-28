@@ -1,4 +1,4 @@
-# Zoniq / PropManage — Specification Documentation
+# Zoniq — Specification Documentation
 
 > **Status: F-00…F-31 implemented and released — no planned features remain.**
 > This suite began as a specification derived from `zoniq_erd.html` and the
@@ -84,8 +84,8 @@ document 13 for a product decision.
 - **Must / Should / May** are used in the RFC-2119 sense (must = mandatory,
   should = recommended, may = optional).
 - **Implemented** — code exists and is wired up.
-- **Stub** — a class/file exists but has no behaviour (e.g. `PropertyController`,
-  `UnitController`, `LeaseController`, `PaymentController` are empty).
+- **Stub** — a class/file exists but has no behaviour (e.g. a generated
+  controller with no actions).
 - **Planned** — described in README / requirements but not yet built.
 - **ERD-only** — present in `zoniq_erd.html` but not (yet) in the code.
 - **Code-only** — present in the code but not drawn in `zoniq_erd.html`.
@@ -98,14 +98,14 @@ document 13 for a product decision.
 
 | Item | Value |
 |------|-------|
-| Application name | PropManage (repo/working title: Zoniq) |
-| Backend | Laravel 13, PHP 8.3+ |
-| API | JSON API v1 under `/api/v1`, Laravel Sanctum (`auth:sanctum`) |
+| Application name | Zoniq (backend repository `pms-be`) |
+| Backend | Laravel 13 (verified 13.30.1), PHP 8.5 |
+| API | JSON API v1: staff `/api/v1`, renter `/api/v1/renter`, platform `/api/v1/platform`, webhooks `/api/v1/webhooks` |
 | Primary DB | MySQL 8+ (PostgreSQL 14+ also stated as supported) |
-| Cache / queue / session | Redis |
-| Auth model | Two authenticatable models: `User` (staff) and `Tenant` (renter), separate guards |
+| Cache / queue / session | Queue: Redis; cache and sessions: database driver |
+| Auth model | `User` (staff), `Tenant` (renter) and `PlatformAdmin` on separate guards; bearer tokens |
 | Multi-tenancy | Single database, row-level `organization_id` isolation |
-| Authorization | Spatie roles (org-scoped) + per-model policies + platform-admin bypass |
-| Payments | Stripe PaymentIntents (planned) + manual methods (cash/check/other) |
-| Frontend | Decoupled SPA intended (Inertia + Tailwind 4 + Vite scaffold present) |
-| Tests | Pest (scaffold only) |
+| Authorization | Spatie roles (org-scoped) + per-model policies + explicit `platform.*` abilities (no Gate bypass) |
+| Payments | Stripe PaymentIntents and SSLCommerz (IPN + validation, reconciliation, refunds) + manual methods |
+| Frontend | Separate Vue SPA (`pms-fe`) using bearer tokens; no Node/asset build in this repo |
+| Tests | Pest — 144 tests / 585 assertions green (2026-11-28) |

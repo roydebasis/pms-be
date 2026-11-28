@@ -33,8 +33,9 @@
 
 - `config/sanctum.php`: `guard = ['web']`; `expiration = 60*24*7` (7 days) and
   custom `expiry_days = env('TOKEN_EXPIRATION_DAYS', 7)` used by `LoginController`.
-- `stateful` domains from `SANCTUM_STATEFUL_DOMAINS` (default includes localhost
-  variants); SPA cookie auth requires `GET /sanctum/csrf-cookie` and credentials.
+- `stateful` domains from `SANCTUM_STATEFUL_DOMAINS` are retained for first-party
+  Blade sessions; the decoupled Vue SPA uses bearer tokens and does not call
+  `/sanctum/csrf-cookie` or send credentials.
 - `personal_access_tokens` table stores tokens with morphable `tokenable`
   (User or Tenant), `abilities`, `last_used_at`, `expires_at`.
 - `routes/console.php` schedules `sanctum:prune-expired --hours=24` daily.

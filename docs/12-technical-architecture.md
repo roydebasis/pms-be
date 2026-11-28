@@ -5,15 +5,14 @@
 | Layer | Technology / package |
 |-------|----------------------|
 | Runtime | PHP 8.3+, Laravel 13 (`laravel/framework ^13.17`) |
-| Auth | `laravel/sanctum ^4.3` (API tokens + SPA cookies) |
+| Auth | `laravel/sanctum ^4.3` (bearer API tokens on staff, renter and platform guards) |
 | RBAC | `spatie/laravel-permission ^8.3` (customized `Role` model) |
-| Search | `laravel/scout ^11.6` (installed, unused) |
-| Payments | `stripe/stripe-php ^21.3` (installed; controller/webhook pending) |
-| PDF | `barryvdh/laravel-dompdf ^3.1` (installed; invoice PDFs pending) |
-| Media | `spatie/laravel-medialibrary ^11.23` (available for attachments) |
-| Frontend scaffold | Inertia Laravel ^3.3, Tailwind CSS 4, Vite 8, `@laravel/multiplex` (optional) |
+| Payments | `stripe/stripe-php ^21.3` + SSLCommerz gateway (F-14 and F-31, both implemented) |
+| PDF | `barryvdh/laravel-dompdf ^3.1` (invoice PDFs implemented) |
+| API docs | `dedoc/scramble` (dev); four surfaces pinned in `docs/api/openapi/` |
 | DB | MySQL 8+ / PostgreSQL 14+; migrations use portable Blueprint syntax. Shared DB with row-level isolation now; `TenantContext` keeps future PostgreSQL RLS / hybrid dedicated-DB isolation possible (AD-15, doc 05 §9) |
-| Cache/queue/session | Redis (config defaults) |
+| Cache/queue/session | Queue: Redis. Cache and sessions: database driver (config defaults) |
+| Web surface | Static introduction at `/`; no Node/asset build. The SPA is a separate repository (`pms-fe`) |
 | Dev tooling | Pest 5, Pint, Pail, Collision, Faker, Composer scripts |
 | Local server | Laravel Herd (Windows dev env) |
 
@@ -120,14 +119,20 @@ because of `ext-pcntl`; use `php artisan queue:work`).
 
 ## 7. Frontend strategy
 
-- `package.json` includes Inertia, Tailwind 4, Vite 8; `resources/` scaffold exists.
-- README describes a **decoupled Vue SPA** using Sanctum stateful cookie auth
-  (`GET /sanctum/csrf-cookie`, `withCredentials`, `supports_credentials = true`,
-  exact allowed origins). Token auth (Bearer) is also supported for non-SPA clients.
-- All roles/permissions use `guard_name = 'web'`; this remains valid because
+- This repository is API-only: there is no Node toolchain, `package.json`, Vite
+  or Inertia frontend. `resources/views/` contains only the static welcome view
+  and the invoice PDF template. The root route serves a short introduction.
+- The Vue SPA is a separate repository (`pms-fe`). It authenticates with a
+  Sanctum bearer token from `POST /api/v1/auth/login`, sent as
+  `Authorization: Bearer <token>`. It does not use CSRF cookies,
+  `withCredentials` or `supports_credentials = true`; `config/cors.php` allows
+  only the exact `FRONTEND_URL` origin.
+- All staff roles/permissions use `guard_name = 'web'`; this remains valid because
   Spatie matches the guard's *provider*, and both `web` and `sanctum` resolve to
   the same `users` provider (see README note).
-- Renter portal requires a separate login flow on the `tenant` guard — not built.
+- Renter and platform surfaces have their own guards, tokens and endpoints
+  under `/api/v1/renter` and `/api/v1/platform` (F-01, F-09…F-11). Tokens must
+  never be mixed between surfaces.
 
 ## 8. Testing setup
 

@@ -7,7 +7,7 @@
 | Base URL | `/api/v1` (registered in `bootstrap/app.php` with `api` middleware) |
 | Format | JSON only (`shouldRenderJsonWhen` matches `api/*` or `expectsJson()`) |
 | Auth | `auth:sanctum` on all protected routes; `Authorization: Bearer <token>` |
-| CSRF | API token auth does not need CSRF; stateful SPA needs `GET /sanctum/csrf-cookie` and credentials |
+| CSRF | Not used: bearer tokens are stateless. Stateful domains remain only for first-party Blade sessions |
 | Versioning | v2 slot reserved in bootstrap (commented) |
 | Router file | `routes/v1/api_v1.php` |
 

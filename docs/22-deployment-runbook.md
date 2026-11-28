@@ -5,7 +5,8 @@
 - **PHP 8.5** (CI and production must match; `composer.lock` contains packages
   requiring PHP ≥ 8.4.1). Extensions: `mbstring`, `dom`, `curl`, `zip`,
   `pdo_mysql` (or `pdo_sqlite` for local/test).
-- Node 20+ only for building assets; the API itself has no required frontend build.
+- No Node.js or asset build step: the API is the only deployable surface and
+  the root route serves a short static introduction.
 - MySQL-compatible database for production. Shared database with row-level
   organization isolation; `TenantContext` leaves a future separation path open.
 - Queue worker and a system cron entry.

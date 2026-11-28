@@ -18,7 +18,9 @@ backend features require a new product decision.
 - Composer
 - MySQL 8+ or PostgreSQL 14+
 - Redis (queue driver; cache and sessions use the database driver)
-- Node 18+ and npm (frontend assets)
+
+No Node.js or asset build is required — this repository serves the API only.
+The root route renders a short static introduction.
 
 ## Setup
 
@@ -33,7 +35,6 @@ php artisan migrate --seed
 php artisan notifications:table
 php artisan migrate
 
-npm install && npm run build
 php artisan serve
 ```
 
