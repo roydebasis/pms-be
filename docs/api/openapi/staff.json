@@ -231,6 +231,94 @@
                 }
             }
         },
+        "/lease-documents/{document}/serve": {
+            "get": {
+                "operationId": "staff.lease-documents.serve",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "description": "Always \"error\"."
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "description": "Stable machine-readable error code."
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Human-readable summary."
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "description": "Validation or error details."
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "error_code",
+                                        "message",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/leases/{lease}/documents": {
             "get": {
                 "operationId": "document.index",
@@ -391,6 +479,14 @@
                                             "lease",
                                             "tenant",
                                             "property",
+                                            "agreement",
+                                            "agreement_addendum",
+                                            "income_proof",
+                                            "employment_proof",
+                                            "rental_history",
+                                            "insurance",
+                                            "move_in_funds",
+                                            "pet_addendum",
                                             "other",
                                             null
                                         ]
@@ -430,12 +526,23 @@
                                                 },
                                                 "category": {
                                                     "type": "string"
+                                                },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
+                                                "uploaded_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "id",
                                                 "name",
-                                                "category"
+                                                "category",
+                                                "visibility",
+                                                "uploaded_at"
                                             ]
                                         }
                                     },
@@ -453,6 +560,163 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/leases/{lease}/document-checklist": {
+            "get": {
+                "operationId": "document.checklist",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "lease",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lease ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "uploaded": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "count": {
+                                                        "type": "integer",
+                                                        "minimum": 0
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type",
+                                                    "label",
+                                                    "uploaded",
+                                                    "count"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/leases/{lease}/documents/{document}/download": {
+            "get": {
+                "operationId": "document.download",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "lease",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lease ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "url"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -487,7 +751,25 @@
                                         },
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "value": {
+                                                        "type": "string"
+                                                    },
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "visibility": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "value",
+                                                    "label",
+                                                    "visibility"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -1562,7 +1844,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.guarantor.update_55",
+                "operationId": "v1.guarantor.update_58",
                 "tags": [
                     "Guarantor"
                 ],
@@ -1639,7 +1921,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.guarantor.update_56",
+                "operationId": "v1.guarantor.update_59",
                 "tags": [
                     "Guarantor"
                 ],
@@ -3716,7 +3998,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.occupant.update_49",
+                "operationId": "v1.occupant.update_52",
                 "tags": [
                     "Occupant"
                 ],
@@ -3793,7 +4075,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.occupant.update_50",
+                "operationId": "v1.occupant.update_53",
                 "tags": [
                     "Occupant"
                 ],
@@ -5899,6 +6181,9 @@
                                                 "category": {
                                                     "type": "string"
                                                 },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -5930,6 +6215,7 @@
                                             "required": [
                                                 "id",
                                                 "category",
+                                                "visibility",
                                                 "name",
                                                 "lease_id",
                                                 "organization_renter_id",
@@ -6013,6 +6299,9 @@
                                                 "category": {
                                                     "type": "string"
                                                 },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -6047,6 +6336,7 @@
                                             "required": [
                                                 "id",
                                                 "category",
+                                                "visibility",
                                                 "name",
                                                 "lease_id",
                                                 "organization_renter_id",
@@ -7739,6 +8029,9 @@
                                                 "category": {
                                                     "type": "string"
                                                 },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -7770,6 +8063,7 @@
                                             "required": [
                                                 "id",
                                                 "category",
+                                                "visibility",
                                                 "name",
                                                 "lease_id",
                                                 "organization_renter_id",
@@ -7862,6 +8156,9 @@
                                                 "category": {
                                                     "type": "string"
                                                 },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -7896,6 +8193,7 @@
                                             "required": [
                                                 "id",
                                                 "category",
+                                                "visibility",
                                                 "name",
                                                 "lease_id",
                                                 "organization_renter_id",
@@ -8641,7 +8939,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.user.update_101",
+                "operationId": "v1.user.update_104",
                 "tags": [
                     "User"
                 ],
@@ -8720,7 +9018,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.user.update_102",
+                "operationId": "v1.user.update_105",
                 "tags": [
                     "User"
                 ],

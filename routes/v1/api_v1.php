@@ -56,6 +56,8 @@ Route::get('/property-documents/{document}/serve', [PropertyDocumentController::
     ->name('staff.property-documents.serve');
 Route::get('/occupant-identity-documents/{occupant}/serve', [OccupantController::class, 'serveIdentityDocument'])
     ->name('staff.occupant-identity-documents.serve');
+Route::get('/lease-documents/{document}/serve', [DocumentController::class, 'serve'])
+    ->name('staff.lease-documents.serve');
 
 /**
  * Protected routes
@@ -79,6 +81,8 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
 
     Route::get('/leases/{lease}/documents', [DocumentController::class, 'index']);
     Route::post('/leases/{lease}/documents', [DocumentController::class, 'store']);
+    Route::get('/leases/{lease}/document-checklist', [DocumentController::class, 'checklist']);
+    Route::get('/leases/{lease}/documents/{document}/download', [DocumentController::class, 'download']);
 
     Route::get('/leases/{lease}/occupants', [OccupantController::class, 'index']);
     Route::post('/leases/{lease}/occupants', [OccupantController::class, 'store']);

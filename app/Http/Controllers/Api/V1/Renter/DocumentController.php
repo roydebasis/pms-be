@@ -25,12 +25,14 @@ class DocumentController extends Controller
         abort_unless(LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->where('id', $lease->id)->exists(), 404);
 
         $documents = Document::where('lease_id', $lease->id)
+            ->whereIn('category', $this->sharedCategories())
             ->orderBy('id')
             ->paginate(20)
             ->through(fn (Document $document): array => [
                 'id' => $document->id,
                 'name' => $document->name,
                 'category' => $document->category,
+                'visibility' => $document->visibility(),
                 'uploaded_at' => $document->created_at?->toISOString(),
             ]);
 
@@ -41,9 +43,31 @@ class DocumentController extends Controller
     {
         /** @var Tenant $tenant */
         $tenant = $request->user('tenant');
-        abort_unless($document->lease_id !== null, 404);
+        abort_unless($document->lease_id !== null && $document->isVisibleToRenter(), 404);
         $lease = Lease::withoutGlobalScopes()->findOrFail($document->lease_id);
         abort_unless(RenterLeaseAccess::can($tenant, $lease), 404);
+
+        $ttl = now()->addMinutes((int) config('documents.signed_url_ttl_minutes', 10));
+
+        return ApiResponse::success([
+            'document_id' => $document->id,
+            'url' => URL::temporarySignedRoute('renter.documents.serve', $ttl, [
+                'document' => $document->id,
+                'tenant_id' => $tenant->id,
+            ]),
+        ]);
+    }
+
+    public function serve(Request $request, Document $document): StreamedResponse
+    {
+        abort_unless($request->hasValidSignature(), 403);
+
+        $tenant = Tenant::query()->find($request->query('tenant_id'));
+        abort_unless($tenant !== null, 404);
+        abort_unless($document->lease_id !== null && $document->isVisibleToRenter(), 404);
+        $lease = Lease::withoutGlobalScopes()->findOrFail($document->lease_id);
+        abort_unless(RenterLeaseAccess::can($tenant, $lease), 404);
+        abort_unless($document->path !== null && Storage::disk('local')->exists($document->path), 404);
 
         RenterAuditLog::create([
             'event_type' => 'document.accessed',
@@ -56,19 +80,23 @@ class DocumentController extends Controller
             'created_at' => now(),
         ]);
 
-        $ttl = now()->addMinutes((int) config('renter.documents.signed_url_ttl_minutes', 10));
-
-        return ApiResponse::success([
-            'document_id' => $document->id,
-            'url' => URL::temporarySignedRoute('renter.documents.serve', $ttl, ['document' => $document->id]),
-        ]);
+        return Storage::disk('local')->download($document->path, $document->name);
     }
 
-    public function serve(Request $request, Document $document): StreamedResponse
+    /**
+     * @return array<int, string>
+     */
+    private function sharedCategories(): array
     {
-        abort_unless($request->hasValidSignature(), 403);
-        abort_unless(Storage::exists($document->path), 404);
+        $shared = [];
 
-        return Storage::download($document->path, $document->name);
+        foreach ((array) config('documents.types', []) as $category => $type) {
+            /** @var array{visibility?: string} $type */
+            if (($type['visibility'] ?? 'staff_only') === 'shared') {
+                $shared[] = (string) $category;
+            }
+        }
+
+        return $shared;
     }
 }

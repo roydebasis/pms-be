@@ -15,9 +15,12 @@
 | GET | — | `/api/v1/renter/scoped-documents/{doc}/download` |
 | GET | `/api/v1/{tenant-documents|property-documents}/{doc}/serve` (signed) | `/api/v1/renter/scoped-documents/{doc}/serve` (signed) |
 
-Categories: `lease`, `tenant`, `property`, `other`. Lists are filtered strictly
-by category **and** scope (renter profile or property), so a lease document
-never appears in a tenant/property list.
+Categories are now the config-driven catalogue in `config/documents.php`
+(`lease`, `tenant`, `property`, `other` plus the typed lease-document values
+from F-33), each with `label` and `visibility`. `GET /document-categories`
+returns the full catalogue. Lists are filtered strictly by category **and**
+scope (renter profile or property), and renter lists exclude `staff_only`
+types (F-33), so a lease document never appears in a tenant/property list.
 
 `organization_renters.nid` is optional and **hidden from all JSON serialization**.
 It can be set with `PUT /organizations/{org}/renters/{renter}` (`nid` field).

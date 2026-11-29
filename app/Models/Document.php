@@ -13,12 +13,31 @@ class Document extends Model
     /** @use HasFactory<DocumentFactory> */
     use BelongsToOrganization, HasFactory;
 
-    public const CATEGORIES = ['lease', 'tenant', 'property', 'other'];
-
     protected $fillable = [
         'organization_id', 'lease_id', 'organization_renter_id', 'property_id',
         'category', 'name', 'path', 'uploaded_by_user_id',
     ];
+
+    /**
+     * @return array<int, string>
+     */
+    public static function categories(): array
+    {
+        return array_keys((array) config('documents.types', []));
+    }
+
+    public function visibility(): string
+    {
+        /** @var array{visibility?: string} $type */
+        $type = (array) config('documents.types.'.$this->category, []);
+
+        return $type['visibility'] ?? 'staff_only';
+    }
+
+    public function isVisibleToRenter(): bool
+    {
+        return $this->visibility() === 'shared';
+    }
 
     public function lease(): BelongsTo
     {
@@ -43,6 +62,7 @@ class Document extends Model
         return [
             'id' => $this->id,
             'category' => $this->category,
+            'visibility' => $this->visibility(),
             'name' => $this->name,
             'lease_id' => $this->lease_id,
             'organization_renter_id' => $this->organization_renter_id,

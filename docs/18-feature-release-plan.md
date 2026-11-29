@@ -47,6 +47,9 @@ re-litigate them mid-feature.
 | AD-14 | Charge money statuses stay `pending`/`partial`/`paid`/`overdue`/`waived`; invoice send state is a separate `delivery_status` (`not_sent`/`sent`/`failed`). No `draft`/`sent` money status is introduced. | Accepted 2026-11-27 (D-INV-01) | Product owner |
 | AD-15 | **Multi-tenancy evolution:** shared database with row-level isolation for now; introduce a `TenantContext` abstraction resolving `{organization_id, connection}` (connection nullable today) so storage can change later. Cross-org reads go through projections/read models. When stronger isolation is required, prefer **PostgreSQL RLS** (or schema-per-tenant) over universal database-per-tenant; dedicated tenant databases only as a hybrid exception for large/residency-constrained orgs. No blanket DB-per-tenant. | Accepted 2026-11-27 (product owner) | Product owner; docs 05 §9, 12 §1 |
 | AD-16 | **Sanctum retained** for all first-party API surfaces. No Passport/OAuth2 and no refresh-token requirement in v1: API tokens expire after 7 days and clients re-authenticate. Revisit only for third-party delegated access, an API marketplace, or OAuth2/OIDC compliance. | Accepted 2026-11-27 (product owner) | Product owner; docs 06 §1 |
+| AD-17 | **Avatars and logos** are 1:1 nullable path columns on their owning entity (`users`, `tenants`, `organizations`, `platform_admins`), stored on the private disk and exposed through short-lived signed URLs. No public disk and no generic attachment row for avatars. | Accepted 2026-11-29 (product owner) | Product owner; F-34 |
+| AD-18 | A **shared private-upload helper** (validate → store → replace cleanup → audit) will be extracted as a separate hardening feature, not bundled into feature work; it must preserve each released feature's observable contract. | Accepted 2026-11-29 (product owner) | Product owner; post-F-34 hardening |
+| AD-19 | **Lease documents** use the central `documents` table with a config-driven typed catalogue and `shared` / `staff_only` visibility, supporting many files per lease. Storage and access only — no per-document verification workflow; activation is advisory and never blocked by missing types. | Accepted 2026-11-29 (product owner) | Product owner; F-33 |
 
 ---
 
@@ -405,6 +408,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
 - **Gate:** confirmed 2026-11-29 (F-32 first, private disk + signed URLs, separate POST endpoint).
 
+#### F-33 — Lease document checklist
+- **Goal:** support the multiple documents a lease needs — signed agreement, addenda, income/employment proof, rental history, insurance, move-in funds, pet addendum (SD-2.1, SD-11.1, AD-19).
+- **Depends on:** F-05, F-08, F-09, F-11, F-19, F-28, F-29, F-32.
+- **In scope:** config-driven type catalogue with `shared`/`staff_only` visibility; many typed files per lease using the existing `documents` table; staff upload/list/download/serve and advisory checklist endpoints; renter visibility filtering; hardened renter serve; no schema change.
+- **Tests:** typed uploads and multiple files per type; checklist accuracy; visibility hiding; signed URL rechecks, cross-org/lease 404, validation errors, no status mutation.
+- **API docs:** `docs/api/F-33-lease-document-checklist.md`; docs 07/20 updated; staff OpenAPI regenerated.
+- **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
+- **Gate:** confirmed 2026-11-29 (central table, storage+access only, advisory activation).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -481,4 +493,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-31 | **Released 2026-11-28** — SSLCommerz hosted gateway, IPN/validation, refunds; review `APPROVED` |
 | **F-00…F-31** | **All released; no planned features remained at that time.** |
 | F-32 | **Released 2026-11-29** — occupant identity document upload; review `APPROVED` |
+| F-33 | **Released 2026-11-29** — lease document checklist; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

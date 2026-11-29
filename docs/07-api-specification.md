@@ -8,7 +8,8 @@
 | Format | JSON only (`shouldRenderJsonWhen` matches `api/*` or `expectsJson()`) |
 | Auth | `auth:sanctum` on all protected routes; `Authorization: Bearer <token>` |
 | CSRF | Not used: bearer tokens are stateless. Stateful domains remain only for first-party Blade sessions |
-| Uploads | `multipart/form-data` with field `file`; files are stored on the private disk and returned as short-lived signed URLs, never as public paths (F-13/F-27/F-28/F-32) |
+| Uploads | `multipart/form-data` with field `file`; files are stored on the private disk and returned as short-lived signed URLs, never as public paths (F-13/F-27/F-28/F-32/F-33) |
+| Document visibility (F-33) | `shared` types may be listed/downloaded by renters; `staff_only` types stay on the staff surface and return `404` on renter download/serve |
 | Versioning | v2 slot reserved in bootstrap (commented) |
 | Router file | `routes/v1/api_v1.php` |
 

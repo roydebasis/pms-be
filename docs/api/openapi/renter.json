@@ -719,6 +719,13 @@
                         "schema": {
                             "type": "integer"
                         }
+                    },
+                    {
+                        "name": "tenant_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
@@ -935,7 +942,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "document_id": {
-                                                    "type": "string"
+                                                    "type": "integer"
                                                 },
                                                 "url": {
                                                     "type": "string"
@@ -2718,6 +2725,9 @@
                                                 "category": {
                                                     "type": "string"
                                                 },
+                                                "visibility": {
+                                                    "type": "string"
+                                                },
                                                 "name": {
                                                     "type": "string"
                                                 },
@@ -2752,6 +2762,7 @@
                                             "required": [
                                                 "id",
                                                 "category",
+                                                "visibility",
                                                 "name",
                                                 "lease_id",
                                                 "organization_renter_id",

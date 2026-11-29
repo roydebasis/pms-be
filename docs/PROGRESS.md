@@ -9,14 +9,14 @@
 
 ## 1. Current phase
 
-**F-32 released — occupant identity document upload complete.**
+**F-33 released — lease document checklist complete.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
-- Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
+- Decisions: DQ-01…45, AD-01…AD-19, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-31 on 2026-11-28; F-32 on 2026-11-29.
-- No further feature is planned. Lease agreement documents and avatars/logos
-  require separate product decisions.
+  F-22…F-31 on 2026-11-28; F-32 and F-33 on 2026-11-29.
+- Next feature: F-34 (avatars/logos per AD-17). AD-18 shared upload helper is a
+  separate hardening feature after F-34.
 
 ---
 
@@ -57,6 +57,7 @@
 | F-30 | Localization & BD defaults | **Released 2026-11-28** | BDT default, per-org override, VAT, ISO dates, currency-safe balances |
 | F-31 | SSLCommerz gateway | **Released 2026-11-28** | Hosted sessions, IPN + validation, reconciliation, refunds |
 | F-32 | Occupant identity document | **Released 2026-11-29** | One optional PDF/image per occupant, private disk, signed URLs, audited access; 10 new tests |
+| F-33 | Lease document checklist | **Released 2026-11-29** | Config-driven typed catalogue with visibility, many files per lease, staff/renter signed access, advisory checklist; 10 new tests |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -68,7 +69,10 @@ insights (product owner, 2026-11-27).
 | Group | Status | Where |
 |-------|--------|-------|
 | DQ-01…DQ-45 | All accepted/resolved | doc 13, doc 15 §14, doc 17 §12 |
-| AD-01…AD-16 | All accepted | doc 18 §2 |
+| AD-01…AD-19 | All accepted | doc 18 §2 |
+| AD-17 Avatars/logos | 1:1 nullable private-disk path columns + signed URLs; no public disk | F-34 |
+| AD-18 Upload helper | Shared private-upload helper as separate hardening feature after F-34 | post-F-34 |
+| AD-19 Lease documents | Central `documents` table, typed catalogue + visibility, storage/access only, advisory activation | F-33 |
 | AD-16 Auth tooling | Sanctum retained; no Passport/refresh tokens in v1 | docs 06 §1 |
 | AD-15 Tenancy roadmap | Shared DB now; `TenantContext` in F-02; future PostgreSQL RLS / hybrid dedicated DBs; no blanket DB-per-tenant | docs 05 §9, 12 §1 |
 | AD-11 API tooling | Scramble (free MIT) + Boost | doc 20 §7 |
@@ -108,7 +112,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 154 passed / 630 assertions (2026-11-29) |
+| `php artisan test --compact` | 164 passed / 694 assertions (2026-11-29) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -151,3 +155,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-28 | OpenAPI follow-up: bearer security, typed list arrays and real error envelope on all four specs |
 | 2026-11-29 | F-32 released: occupant identity document upload; 154 tests / 630 assertions green |
 | 2026-11-29 | Node toolchain and unused PHP packages removed; docs/`.gitignore` aligned; OpenAPI server URLs pinned |
+| 2026-11-29 | F-33 released: typed lease-document checklist; 164 tests / 694 assertions green |

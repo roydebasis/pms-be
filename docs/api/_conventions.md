@@ -48,7 +48,9 @@ A token must never work on another surface.
   `next`). A foreign or out-of-range page returns an empty `data` array.
 - Uploads use multipart `file`; stored files are private and metadata endpoints
   return a temporary signed URL, never a storage path (F-32 occupant identity
-  document is the current example).
+  document and F-33 typed lease documents are the current examples).
+- Lease document types are config-driven with `shared` / `staff_only`
+  visibility; renter endpoints never reveal `staff_only` documents (F-33).
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.
