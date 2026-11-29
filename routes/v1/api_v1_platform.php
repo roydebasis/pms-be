@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Platform\AvatarController;
 use App\Http\Controllers\Api\V1\Platform\MeController;
 use App\Http\Controllers\Api\V1\Platform\OrganizationsController;
 use App\Http\Controllers\Api\V1\Platform\PlansController;
@@ -9,8 +10,13 @@ use Illuminate\Support\Facades\Route;
 
 // Platform admin API — /api/v1/platform/*
 // Guard: auth:platform. Business endpoints arrive in F-04.
+Route::get('/avatars/{admin}/serve', [AvatarController::class, 'serve'])->name('platform.avatars.serve');
+
 Route::middleware('auth:platform')->group(function () {
     Route::get('/me', MeController::class)->name('platform.me');
+
+    Route::post('/me/avatar', [AvatarController::class, 'store']);
+    Route::get('/me/avatar', [AvatarController::class, 'show']);
 
     Route::middleware('platform.ability:'.PlatformAbilities::ORGANIZATIONS_VIEW)->group(function () {
         Route::get('/organizations', [OrganizationsController::class, 'index']);

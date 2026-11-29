@@ -51,6 +51,8 @@ A token must never work on another surface.
   document and F-33 typed lease documents are the current examples).
 - Lease document types are config-driven with `shared` / `staff_only`
   visibility; renter endpoints never reveal `staff_only` documents (F-33).
+- Avatars/logos are one private image slot per entity, described by
+  `path_set`/`mime`/`size`/`uploaded_at` and fetched through signed URLs (F-34).
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

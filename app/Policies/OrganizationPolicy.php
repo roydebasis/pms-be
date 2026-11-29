@@ -32,6 +32,17 @@ class OrganizationPolicy
         return false;
     }
 
+    /**
+     * Logo uploads are an org-admin capability (AD-17): there is no
+     * `organizations.*` permission, so `users.update` is the existing
+     * administrative proxy. Organization metadata itself stays platform-only.
+     */
+    public function updateLogo(User $user, Organization $organization): bool
+    {
+        return $this->isMember($user, $organization)
+            && $user->hasPermissionTo('users.update', 'web');
+    }
+
     public function delete(User $user, Organization $organization): bool
     {
         return false;

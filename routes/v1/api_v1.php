@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\AvatarController;
 use App\Http\Controllers\Api\V1\DocumentCategoryController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\ExpenseController;
@@ -58,6 +59,10 @@ Route::get('/occupant-identity-documents/{occupant}/serve', [OccupantController:
     ->name('staff.occupant-identity-documents.serve');
 Route::get('/lease-documents/{document}/serve', [DocumentController::class, 'serve'])
     ->name('staff.lease-documents.serve');
+Route::get('/user-avatars/{user}/serve', [AvatarController::class, 'serveUserAvatar'])
+    ->name('staff.user-avatars.serve');
+Route::get('/organization-logos/{organization}/serve', [AvatarController::class, 'serveOrganizationLogo'])
+    ->name('staff.organization-logos.serve');
 
 /**
  * Protected routes
@@ -66,6 +71,10 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::post('/organizations/{organization}/activate', ActivateOrganizationController::class);
     Route::apiResource('organizations.renters', OrganizationRenterController::class);
     Route::get('/document-categories', DocumentCategoryController::class);
+    Route::post('/users/{targetUser}/avatar', [AvatarController::class, 'storeUserAvatar']);
+    Route::get('/users/{targetUser}/avatar', [AvatarController::class, 'userAvatar']);
+    Route::post('/organizations/{organization}/logo', [AvatarController::class, 'storeOrganizationLogo']);
+    Route::get('/organizations/{organization}/logo', [AvatarController::class, 'organizationLogo']);
     Route::get('/audit-events', [AuditEventController::class, 'index']);
     Route::get('/organizations/{organization}/renters/{renter}/documents', [TenantDocumentController::class, 'index']);
     Route::post('/organizations/{organization}/renters/{renter}/documents', [TenantDocumentController::class, 'store']);

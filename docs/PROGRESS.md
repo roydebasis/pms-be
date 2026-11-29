@@ -9,14 +9,14 @@
 
 ## 1. Current phase
 
-**F-33 released — lease document checklist complete.**
+**F-34 released — avatars and logos complete.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-19, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-31 on 2026-11-28; F-32 and F-33 on 2026-11-29.
-- Next feature: F-34 (avatars/logos per AD-17). AD-18 shared upload helper is a
-  separate hardening feature after F-34.
+  F-22…F-31 on 2026-11-28; F-32…F-34 on 2026-11-29.
+- Next: AD-18 shared private-upload helper hardening (separate feature, touches
+  already-released upload paths); no other feature is currently planned.
 
 ---
 
@@ -58,6 +58,7 @@
 | F-31 | SSLCommerz gateway | **Released 2026-11-28** | Hosted sessions, IPN + validation, reconciliation, refunds |
 | F-32 | Occupant identity document | **Released 2026-11-29** | One optional PDF/image per occupant, private disk, signed URLs, audited access; 10 new tests |
 | F-33 | Lease document checklist | **Released 2026-11-29** | Config-driven typed catalogue with visibility, many files per lease, staff/renter signed access, advisory checklist; 10 new tests |
+| F-34 | Avatars and logos | **Released 2026-11-29** | Private 1:1 image slots + signed URLs for users, tenants, organizations and platform admins; 18 new tests |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -112,7 +113,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 164 passed / 694 assertions (2026-11-29) |
+| `php artisan test --compact` | 182 passed / 770 assertions (2026-11-29) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -156,3 +157,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-29 | F-32 released: occupant identity document upload; 154 tests / 630 assertions green |
 | 2026-11-29 | Node toolchain and unused PHP packages removed; docs/`.gitignore` aligned; OpenAPI server URLs pinned |
 | 2026-11-29 | F-33 released: typed lease-document checklist; 164 tests / 694 assertions green |
+| 2026-11-29 | F-34 released: private avatars/logos with signed URLs; 182 tests / 770 assertions green |

@@ -17,7 +17,7 @@ class Organization extends Model
 
     protected $fillable = [
         'name', 'slug', 'billing_email', 'stripe_customer_id', 'plan_id',
-        'subscription_status', 'trial_ends_at', 'settings',
+        'subscription_status', 'trial_ends_at', 'settings', 'logo_path',
     ];
 
     protected $casts = [

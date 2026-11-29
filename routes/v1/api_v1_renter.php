@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Renter\AuditEventController;
 use App\Http\Controllers\Api\V1\Renter\AuthController;
+use App\Http\Controllers\Api\V1\Renter\AvatarController;
 use App\Http\Controllers\Api\V1\Renter\BillingController;
 use App\Http\Controllers\Api\V1\Renter\DashboardController;
 use App\Http\Controllers\Api\V1\Renter\DocumentController;
@@ -26,9 +27,12 @@ Route::get('/payment-proofs/{proof}/serve', [PaymentProofController::class, 'ser
     ->name('renter.payments.proof.serve');
 Route::get('/scoped-documents/{document}/serve', [ScopedDocumentController::class, 'serve'])
     ->name('renter.scoped-documents.serve');
+Route::get('/avatars/{tenant}/serve', [AvatarController::class, 'serve'])->name('renter.avatars.serve');
 
 Route::middleware('auth:tenant')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/avatar', [AvatarController::class, 'store']);
+    Route::get('/avatar', [AvatarController::class, 'show']);
     Route::get('/audit-events', [AuditEventController::class, 'index']);
     Route::get('/leases', [DashboardController::class, 'leases']);
     Route::get('/payments', [BillingController::class, 'payments']);

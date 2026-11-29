@@ -27,7 +27,7 @@ class Tenant extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'password', 'phone', 'email_verified_at',
+        'name', 'email', 'password', 'phone', 'email_verified_at', 'avatar_path',
     ];
 
     protected $hidden = [

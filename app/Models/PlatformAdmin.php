@@ -22,7 +22,7 @@ class PlatformAdmin extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'is_active',
+        'name', 'email', 'password', 'role', 'is_active', 'avatar_path',
     ];
 
     protected $hidden = [

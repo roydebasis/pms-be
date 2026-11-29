@@ -417,6 +417,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
 - **Gate:** confirmed 2026-11-29 (central table, storage+access only, advisory activation).
 
+#### F-34 — Avatars and logos
+- **Goal:** tenant self-service avatar, organization logo, staff user avatars and platform admin/support avatars, all private with signed URLs (AD-17).
+- **Depends on:** F-01, F-02, F-03, F-05, F-06, F-09, F-11, F-32, F-33.
+- **In scope:** four nullable path columns; config-driven image validation; staff/renter/platform upload + signed URL endpoints; signed serve routes with actor/identity rechecks; replacement cleanup; audit without paths; no occupant avatar.
+- **Tests:** happy upload/serve per entity; replacement; validation; 401/403; cross-entity 404; tampered/expired signature; no path in metadata/audit.
+- **API docs:** `docs/api/F-34-avatars-and-logos.md`; docs 07/20 updated; all relevant OpenAPI surfaces regenerated.
+- **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
+- **Gate:** confirmed 2026-11-29 (AD-17 columns + signed URLs; "proceed to next tasks").
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -494,4 +503,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | **F-00…F-31** | **All released; no planned features remained at that time.** |
 | F-32 | **Released 2026-11-29** — occupant identity document upload; review `APPROVED` |
 | F-33 | **Released 2026-11-29** — lease document checklist; review `APPROVED` |
+| F-34 | **Released 2026-11-29** — avatars and logos; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |
