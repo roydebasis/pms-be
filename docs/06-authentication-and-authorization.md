@@ -88,15 +88,20 @@ controller; confirm exact token deletion behaviour during coding.)
 
 ### 2.5 Email verification
 
-`EmailVerificationController` is a **stub**; `EmailVerificationController` routes
-are not registered. No verification-required middleware is applied. `users.email_verified_at`
-exists. Tenant verification likewise not built. (FR-AUTH-07.)
+Staff registration does not require email verification in v1; no
+verification-required middleware is applied and `users.email_verified_at` is
+fixture data only. Renter verification **is implemented** (F-11):
+`GET /api/v1/renter/auth/verify/{tenant}` is a signed route that sets
+`tenants.email_verified_at` and appends a `tenant.email_verified` audit event.
+(FR-AUTH-07.)
 
 ### 2.6 Renter authentication
 
-Configured but not exposed: `Tenant` is `Authenticatable`, uses `HasApiTokens`,
-`Notifiable`, `SoftDeletes`, has its own guard, provider, password broker and reset
-token table. No login/register endpoints exist for renters yet.
+Implemented in F-09…F-11: `Tenant` is `Authenticatable` with `HasApiTokens`,
+`Notifiable` and `SoftDeletes`, on its own guard/provider with a password broker
+and reset-token table. `POST /api/v1/renter/auth/register` creates the account,
+returns a bearer token and a signed verification URL; all authenticated renter
+routes use `auth:tenant`. A staff token cannot authenticate there (AD-03).
 
 ## 3. Authorization model
 
@@ -106,12 +111,12 @@ Three layers combine:
 1. Tenancy       → BelongsToOrganization global scope (row-level)
 2. Authentication→ auth:sanctum on all /api/v1 protected routes
 3. Authorization → Policies ($this->authorize) + Spatie permissions ($user->can)
-                   + Gate::before platform-admin bypass
+                   + explicit platform.* abilities (no Gate::before bypass)
 ```
 
 ### 3.1 Permission catalog (global, code-owned)
 
-Seeded by `PermissionSeeder::PERMISSIONS`, guard `web`. 28 permissions:
+Seeded by `PermissionSeeder::PERMISSIONS`, guard `web`. 41 permissions:
 
 | Domain | Permissions |
 |--------|-------------|
@@ -122,8 +127,10 @@ Seeded by `PermissionSeeder::PERMISSIONS`, guard `web`. 28 permissions:
 | Payments | `payments.view`, `payments.view_own`, `payments.create`, `payments.create_own` |
 | Maintenance | `maintenance_requests.view`, `maintenance_requests.view_own`, `maintenance_requests.view_assigned`, `maintenance_requests.create`, `maintenance_requests.update`, `maintenance_requests.update_assigned`, `maintenance_requests.assign` |
 | Increments | `rent_increment_proposals.view`, `rent_increment_proposals.review` |
+| Expenses | `expenses.view`, `expenses.create`, `expenses.update`, `expenses.delete` |
+| Reports & audit | `reports.view`, `reports.export`, `audit.view` |
 | Roles | `roles.view`, `roles.manage` |
-| Users | `users.view`, `users.invite`, `users.update` |
+| Users | `users.view`, `users.invite`, `users.update`, `users.delete` |
 
 Orgs cannot invent new permissions; every entry maps to an actual authorization
 check. If a check is added, the catalog + seeder must be updated.
@@ -179,8 +186,8 @@ an org that customizes which role carries a permission is respected.
 | | `view` | Same org AND `users.view`. |
 | | `update` | Same org AND `users.update`. |
 
-Missing policies (to be added): Property, Unit, RentCharge, Payment,
-MaintenanceRequest — resource routes exist but controllers are stubs.
+Policies for Property, Unit, RentCharge, Payment and MaintenanceRequest are
+implemented (F-03/F-05/F-13/F-20); their resource routes are live.
 
 ### 3.5 Platform identity and explicit abilities (F-01, implemented)
 
@@ -200,17 +207,12 @@ F-01 (DQ-02). Platform staff now authenticate as `PlatformAdmin` records on the
 - Platform code must read metadata-only projections and must never touch
   tenant-scoped tables (AD-05).
 
-### 3.6 Plan/credit middleware (planned, currently unwired)
+### 3.6 Plan gating (implemented in F-03)
 
-`CheckPlanStatus` (alias `check.plan`) is registered in `bootstrap/app.php` but
-attached to no route. Intended behaviour: throw `PlanExpiredException` (402
-`PLAN_EXPIRED`) or `InsufficientCreditException` (402 `INSUFFICIENT_CREDIT`).
-As written it reads `$user->plan_expires_at` and `$user->credits`, which do not
-exist; subscription data actually lives on `organizations`. Needs correction and
-route attachment before use.
-**DQ-03 (ACCEPTED / RESOLVED; Planned):** gating reads
-`organizations.subscription_status` + `trial_ends_at`; add a `credits` column to
-organizations only if usage billing is later adopted; fix/replace `CheckPlanStatus`.
+`CheckPlanStatus` (alias `check.plan`) is attached to the staff API middleware
+group. It reads `organizations.subscription_status` and `trial_ends_at` and
+returns 402 `PLAN_EXPIRED` where applicable. Credits are not used in v1
+(DQ-03 accepted/resolved; no `credits` column).
 
 ## 4. Error responses relevant to auth
 

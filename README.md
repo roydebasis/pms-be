@@ -7,8 +7,9 @@ tracking, an auto/manual-approval rent increment workflow, Stripe and SSLCommerz
 payments, and maintenance request tracking.
 
 This repository is the API backend. The Vue SPA lives in the sibling
-`zoniq-ui` (`pms-fe`) repository. All planned features **F-00…F-31 are
-released**; start with [`docs/PROGRESS.md`](docs/PROGRESS.md) and
+`zoniq-ui` (`pms-fe`) repository. All released features **F-00…F-35** are
+reviewed `APPROVED`; no feature is currently planned. Start with
+[`docs/PROGRESS.md`](docs/PROGRESS.md) and
 [`docs/18-feature-release-plan.md`](docs/18-feature-release-plan.md). Further
 backend features require a new product decision.
 
@@ -245,11 +246,11 @@ abilities and lease-membership checks respectively.
 
 ## Project status & documentation
 
-All planned features are released and reviewed `APPROVED` (F-00…F-21 on
-2026-11-27, F-22…F-31 on 2026-11-28). Verification as of 2026-11-28:
-**144 tests / 585 assertions** passing with Pest, Pint green, GitHub Actions
-CI green. Decisions AD-01…AD-16 and DQ-01…DQ-45 are accepted. No planned
-feature remains — new backend work requires a product decision.
+All released features are reviewed `APPROVED` (F-00…F-21 on 2026-11-27,
+F-22…F-31 on 2026-11-28, F-32…F-35 on 2026-11-29). Verification as of
+2026-11-29: **186 tests / 785 assertions** passing with Pest, Pint green,
+GitHub Actions CI green. Decisions AD-01…AD-19 and DQ-01…DQ-45 are accepted.
+No feature is currently planned — new backend work requires a product decision.
 
 | Document | Purpose |
 |----------|---------|

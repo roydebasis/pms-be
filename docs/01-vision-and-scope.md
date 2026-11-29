@@ -1,5 +1,7 @@
 # 01 â€” Vision, Scope and Glossary
 
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
 ## 1. Product vision
 
 > One platform that lets a property-management business run **all of its client

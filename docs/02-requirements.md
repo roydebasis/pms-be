@@ -18,8 +18,8 @@ state of the current scaffold — see [README.md](README.md) conventions.
 | FR-ORG-03 | A slug must be generated from the name on create and be unique (suffix `-2`, `-3`, … on collision). | Implemented |
 | FR-ORG-04 | Registration must create an organization, its first staff user (owner), a default 15-day trial and an API token. | Implemented |
 | FR-ORG-05 | Creating an organization must automatically provision its own copies of the five default roles. | Implemented |
-| FR-ORG-06 | A user must be able to manage several companies/organizations under one account (product brief). | **Planned — not implemented** (DQ-01 **ACCEPTED / RESOLVED**: membership pivot `organization_user` + active-org session; never mutate a single `organization_id`) |
-| FR-ORG-07 | Subscription/plan status must gate access when expired or out of credits. | Planned (middleware exists but unwired/incorrect) |
+| FR-ORG-06 | A user must be able to manage several companies/organizations under one account (product brief). | **Implemented in F-02** (membership pivot `organization_user` + per-token active org; `users.organization_id` legacy only) |
+| FR-ORG-07 | Subscription/plan status must gate access when expired or out of credits. | Implemented in F-03 (`CheckPlanStatus` reads `organizations.subscription_status` / `trial_ends_at`); credits unused in v1 |
 
 ### FR-AUTH — Authentication
 
@@ -31,8 +31,8 @@ state of the current scaffold — see [README.md](README.md) conventions.
 | FR-AUTH-04 | Issuing a new login token must revoke the user's previous tokens. | Implemented |
 | FR-AUTH-05 | Forgot-password and reset-password flows must use the `users` broker and the `password_reset_tokens` table. | Implemented |
 | FR-AUTH-06 | Logout must invalidate the current token; requires authentication. | Implemented |
-| FR-AUTH-07 | Email verification endpoint exists as a stub; verification flow is not yet defined. | Stub |
-| FR-AUTH-08 | Renters must authenticate on a **separate** guard/provider/password broker (`tenant`). | Config implemented; no tenant endpoints |
+| FR-AUTH-07 | Email verification. | Renter signed verification implemented in F-11; staff verification not required in v1 |
+| FR-AUTH-08 | Renters must authenticate on a **separate** guard/provider/password broker (`tenant`). | Implemented in F-09/F-11 (register, signed verify, tenant endpoints) |
 | FR-AUTH-09 | API errors must be JSON with stable codes even for unauthenticated requests. | Implemented |
 
 **Acceptance criteria — staff registration**
@@ -52,9 +52,9 @@ state of the current scaffold — see [README.md](README.md) conventions.
 
 | ID | Requirement | State |
 |----|-------------|-------|
-| FR-USR-01 | An org admin can list users in their organization. | Planned (`users.view` permission) |
-| FR-USR-02 | An org admin can invite/create users. | Planned (`users.invite`) |
-| FR-USR-03 | An org admin can update a user in their own organization. | Partly implemented (role assignment only) |
+| FR-USR-01 | An org admin can list users in their organization. | Implemented in F-06 (`users.view`) |
+| FR-USR-02 | An org admin can invite/create users. | Implemented in F-06 (`users.invite`) |
+| FR-USR-03 | An org admin can update a user in their own organization. | Implemented in F-06 (`UserController::update`, org-scoped policy) |
 | FR-USR-04 | Assigning a role to a user must reject a role from another organization. | Implemented (`UserRoleController`) |
 | FR-USR-05 | A user can hold multiple roles (Spatie `syncRoles`). | Implemented |
 | FR-USR-06 | Users are soft-deletable. | Implemented (schema/trait) |
@@ -82,7 +82,7 @@ and in doc 07 §8 — no new requirement is needed.
 
 | ID | Requirement | State |
 |----|-------------|-------|
-| FR-PROP-01 | An org can create/read/update/delete properties. | Schema + routes exist; **controller stub** |
+| FR-PROP-01 | An org can create/read/update/delete properties. | Implemented in F-05 |
 | FR-PROP-02 | A property has name, type (`residential`/`commercial`/`mixed`), full address, optional geo-coordinates and an optional owner (staff user). | Implemented (schema) |
 | FR-PROP-03 | All property queries are org-scoped. | Implemented (global scope) |
 | FR-PROP-04 | The system can compute occupancy rate = occupied units / total units × 100 (1 decimal). | Implemented (`Property::occupancyRate()`) |
@@ -96,7 +96,7 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-UNIT-02 | A unit has unit number (unique per property), bedrooms, bathrooms, square feet, base rent, status. | Implemented |
 | FR-UNIT-03 | Status values: `vacant`, `occupied`, `under_maintenance`, `listed`. | Implemented |
 | FR-UNIT-04 | The system can find a unit's active (latest, `active`) lease. | Implemented (`Unit::activeLease()`) |
-| FR-UNIT-05 | Unit CRUD is exposed as shallow nested API resources under properties. | Routes exist; **controller stub** |
+| FR-UNIT-05 | Unit CRUD is exposed as shallow nested API resources under properties. | Implemented in F-05 |
 | FR-UNIT-06 | Units are org-scoped (own `organization_id` plus property FK). | Implemented |
 
 ### FR-LEASE — Leases and renters
@@ -109,11 +109,11 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-LEASE-04 | A renter can hold leases with **different** organizations (renter is not org-scoped). | Implemented by design |
 | FR-LEASE-05 | Rent due day, late-fee grace days, late-fee type/amount are configurable per lease. | Implemented (schema) |
 | FR-LEASE-06 | A lease can record signature time and a document path. | Implemented (schema) |
-| FR-LEASE-07 | Leases can be terminated through the API, guarded by `leases.terminate`. | Route + policy exist; **controller stub** |
+| FR-LEASE-07 | Leases can be terminated through the API, guarded by `leases.terminate`. | Implemented in F-05 |
 | FR-LEASE-08 | The system can flag leases expiring within N days. | Implemented (`isExpiringWithin`) |
-| FR-LEASE-09 | Renter portal: renters view their own leases only. | Planned (permission `leases.view_own` exists; guard/policy work needed) |
+| FR-LEASE-09 | Renter portal: renters view their own leases only. | Implemented in F-09/F-11 |
 
-**Acceptance criteria — lease creation (planned controller)**
+**Acceptance criteria — lease creation**
 - Requires `leases.create`; organization_id is auto-filled from the authenticated user.
 - Unit must belong to the same organization (global scope + explicit check).
 - Attaching renter accounts writes `lease_renters` membership rows with a per-lease
@@ -133,8 +133,8 @@ and in doc 07 §8 — no new requirement is needed.
 
 | ID | Requirement | State |
 |----|-------------|-------|
-| FR-RP-38 | A renter can add, edit and view **occupants / family members (non-user participants)** on their own lease in `lease_occupants`, storing only: name, phone, mobile, optional identity document type (NID / passport / birth certificate) with document number, and optional date of birth. Such a person has **no** global `tenants` row, no portal login, no invitation and no access to any data; they must not be automatically treated as a tenant. This is distinct from system-user co-tenants/guarantors on `lease_renters`. | **Proposed** (specified in docs 15/16; not implemented) |
-| FR-RP-39 | Occupant information is strict PII: encrypted/sensitive attributes; readable only by the lease's organization staff and the submitting renter; never shown to other co-tenants; append-only audit on create/update/delete; identity documents never in API responses except via a dedicated authorized document endpoint. An occupant can become a system user **only** through an explicit, separate invitation → verification → global account → org profile → `lease_renters` membership — never automatically. | **Proposed** (specified in docs 15/16; not implemented) |
+| FR-RP-38 | A renter can add, edit and view **occupants / family members (non-user participants)** on their own lease in `lease_occupants`, storing only: name, phone, mobile, optional identity document type (NID / passport / birth certificate) with document number, and optional date of birth. Such a person has **no** global `tenants` row, no portal login, no invitation and no access to any data; they must not be automatically treated as a tenant. This is distinct from system-user co-tenants/guarantors on `lease_renters`. | **Implemented in F-08/F-32** (nested CRUD + optional identity document upload) |
+| FR-RP-39 | Occupant information is strict PII: encrypted/sensitive attributes; readable only by the lease's organization staff and the submitting renter; never shown to other co-tenants; append-only audit on create/update/delete; identity documents never in API responses except via a dedicated authorized document endpoint. An occupant can become a system user **only** through an explicit, separate invitation → verification → global account → org profile → `lease_renters` membership — never automatically. | **Implemented in F-08/F-29/F-32** (encrypted number, scoped reads, audit, signed document url) |
 
 ### FR-RENT — Rent, charges and increments
 
@@ -145,22 +145,22 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-RENT-03 | Partial periods are prorated by days. | Implemented (`GenerateRentChargeAction`) |
 | FR-RENT-04 | Charges have `pending`, `partial`, `paid`, `overdue`, `waived` states and track `amount_due`, `amount_paid`, `late_fee_applied`. | Implemented (schema/model) |
 | FR-RENT-05 | Charge balance = `amount_due + late_fee_applied − amount_paid`. | Implemented (`balanceDue`) |
-| FR-RENT-06 | Each lease has an increment policy: mode (`auto`/`manual_approval`/`none`), percent or flat amount, frequency in months, next due date, and `rent_increment_proposal_lead_days` (default **7**, `0` = on the due date; optional org default in `organizations.settings`). | Lead-time field **Planned — not implemented** (DQ-43); other fields Implemented |
-| FR-RENT-07 | A daily job processes increments: `auto` applies **on the due date**; `manual_approval` raises exactly one pending proposal `rent_increment_proposal_lead_days` days **before** the due date (default 7) and skips while a proposal is pending. The proposal's `effective_from` stays the original due date. | Early trigger **Planned — not implemented** (DQ-43); on-due behaviour Implemented |
+| FR-RENT-06 | Each lease has an increment policy: mode, percent or flat amount, frequency, next due date and `rent_increment_proposal_lead_days` (default **7**). | Lead-time field implemented in F-15; other fields implemented |
+| FR-RENT-07 | A daily job processes increments: `auto` applies on the due date; `manual_approval` raises one pending proposal `rent_increment_proposal_lead_days` days before the due date and skips while a proposal is pending. | Early trigger implemented in F-15; on-due behaviour implemented |
 | FR-RENT-08 | A manager can approve (accept proposed or override fixed/%) or reject a proposal; both proposed and approved rents are stored. | Implemented |
-| FR-RENT-09 | On approval, a new revision is created, `next_increment_due_date` advances, and renters are notified. | Implemented (notification has a type bug — see doc 13) |
+| FR-RENT-09 | On approval, a new revision is created, `next_increment_due_date` advances, and renters are notified. | Implemented (D-25 notification type bug fixed in F-03) |
 | FR-RENT-10 | On rejection, rent is unchanged and the next due date is rescheduled. | Implemented |
 | FR-RENT-11 | Historical invoices must not be modified by later rent changes. | Implemented by design |
-| FR-RENT-12 | A link/record for an actual **invoice document** (PDF) per charge. | Planned (dompdf installed, no use) |
-| FR-RENT-13 | Automatic late-fee posting when grace period lapses. | Planned |
-| FR-RENT-14 | An organization can configure when rent invoices/charges are generated and delivered: generation day/time and timezone, delivery channels (email + in-app), invoice template, and failure/retry handling. DQ-07 is resolved with the recommendation: org-level configurable schedule, default **1st of the month at 09:00 in the organization's timezone**, charges generated by `GenerateRentChargeAction` and emailed with the PDF invoice (FR-RENT-12 / DQ-27), idempotent per `(lease, period)`. See doc 8 §10 and doc 11 N-09. | **Planned — not implemented** (DQ-07 resolved; **DQ-44 ACCEPTED / RESOLVED** — normative retry policy: max 3 attempts — initial + 2 retries — with 15-minute then 1-hour backoff; hard bounce stops retries; final failure marks `invoice_delivery_failed`, alerts admins in-app/by email and exposes a manual "resend invoice" action) |
-| FR-RENT-15 | An organization can configure who is notified when a `manual_approval` rent-increment proposal is raised (at minimum which roles/individuals receive `RentIncrementProposalRaised`), per organization. Per **DQ-43** (ACCEPTED, planned) that proposal is raised early — default 7 days before the due date, configurable per lease with an org default — and these notifications are sent at raise time; the tenant approval notification still uses the effective date. The current notification path has blocking defects D-25/D-28. | **Proposed / Planned — not implemented** (DQ-43 resolved) |
+| FR-RENT-12 | A link/record for an actual invoice document (PDF) per charge. | Implemented in F-16 (`invoice_pdf_path` + scheduled delivery) |
+| FR-RENT-13 | Automatic late-fee posting when grace period lapses. | Implemented in F-13 (`PostLateFees` command) |
+| FR-RENT-14 | An organization can configure when rent invoices/charges are generated and delivered (day/time, timezone, email + in-app, failure/retry). DQ-07 and DQ-44 are resolved. | Implemented in F-12/F-16 (`DeliverInvoiceJob`, DQ-44 retry policy) |
+| FR-RENT-15 | An organization can configure who is notified when a `manual_approval` proposal is raised. | Implemented in F-15 (raise-time notifications) |
 
 **Acceptance criteria — charge generation**
 - Full month → `amount_due` = effective monthly rent.
 - Partial month → `round(rate / daysInMonth * daysBilled, 2)`.
 - `due_date` = `periodStart` with day `min(lease.rent_due_day, daysInMonth)`.
-- Generating the same period twice must not create duplicates (DQ-06 **ACCEPTED / RESOLVED**: both a DB unique index on `(lease_id, period_start)` and an action-level guard; not yet enforced in DB).
+- Generating the same period twice must not create duplicates (DQ-06 ACCEPTED/RESOLVED: DB unique index + action-level guard, enforced in F-03/F-12).
 - With the configured schedule (FR-RENT-14), a re-run of the generation job at the same
   `(lease, period)` creates no second charge and sends no second delivery for that charge.
 
@@ -169,16 +169,16 @@ and in doc 07 §8 — no new requirement is needed.
 | ID | Requirement | State |
 |----|-------------|-------|
 | FR-PAY-01 | A payment records `amount`, `currency`, `method`, `status`, payer and optional charge allocation. | Implemented (schema/model) |
-| FR-PAY-02 | Methods: `card`, `ach`, `cash`, `check`, `other`. | Implemented |
+| FR-PAY-02 | Methods: `cash`, `bank_transfer`, `bkash`, `nagad`, `sslcommerz`, `card`, `ach`, `check`, `other` (F-27/F-31); gateway selected via `gateway` map. | Implemented |
 | FR-PAY-03 | Statuses: `pending`, `succeeded`, `failed`, `refunded`. | Implemented |
-| FR-PAY-04 | Online card/ACH payments create a Stripe PaymentIntent; intent + charge IDs are stored. | Planned / partial (controller stub) |
-| FR-PAY-05 | Stripe webhook verifies signatures and is idempotent (replayed event ⇒ one payment row). | Planned (README states intent; no code) |
-| FR-PAY-06 | Staff can record manual payments (cash/check/other) against a charge. | Planned (no endpoint/action) |
-| FR-PAY-07 | **Partial payments** are supported: multiple payments can contribute to one charge; charge becomes `partial` then `paid` when balance reaches zero. | Schema supports; **allocation logic missing** |
-| FR-PAY-08 | Overpayments / refunds are represented by `refunded` payments and negative balance handling (rule TBD). | Planned — DQ |
+| FR-PAY-04 | Online card/ACH payments create a Stripe PaymentIntent; intent + charge IDs are stored. | Implemented in F-14 |
+| FR-PAY-05 | Stripe webhook verifies signatures and is idempotent. | Implemented in F-14 |
+| FR-PAY-06 | Staff can record manual payments (cash/check/other) against a charge. | Implemented in F-13 |
+| FR-PAY-07 | **Partial payments** are supported: multiple payments can contribute to one charge; charge becomes `partial` then `paid` when balance reaches zero. | Implemented in F-13 (`AllocatePaymentAction`) |
+| FR-PAY-08 | Overpayments / refunds are represented by `refunded` payments and negative balance handling. | Implemented in F-13/F-31 (refunds + negative allocation) |
 | FR-PAY-09 | Payments are org-scoped and carry `lease_id` plus optional `rent_charge_id`. | Implemented |
-| FR-PAY-10 | Payer is a staff `User` (`paid_by_user_id`); renter-initiated payments need a design decision. | Implemented / DQ |
-| FR-PAY-11 | Payment list endpoint exists. | Route + stub controller |
+| FR-PAY-10 | Payer may be a staff `User` or a `Tenant`. | Implemented in F-13/F-31 (`paid_by_tenant_id`, DQ-05) |
+| FR-PAY-11 | Payment list endpoint exists. | Implemented in F-13 |
 
 **Acceptance criteria — partial payment**
 - Given a charge of 1000.00, a manual payment of 400.00 → `amount_paid = 400.00`,
@@ -196,19 +196,19 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-MAINT-02 | Categories: plumbing, electrical, hvac, appliance, structural, pest, other. | Implemented |
 | FR-MAINT-03 | Priorities: low, medium, high, emergency. | Implemented |
 | FR-MAINT-04 | Statuses: open, in_progress, on_hold, resolved, closed. | Implemented |
-| FR-MAINT-05 | SLA due time is derived from priority (4h/24h/72h/168h) and breach can be detected. | Constants + `isSlaBreached()` implemented; auto-set job planned |
-| FR-MAINT-06 | Requests can be assigned to a staff user; comments and attachments are supported. | Implemented (schema/models) |
-| FR-MAINT-07 | Maintenance CRUD is exposed via API with `authorizeResource`-style policies. | Route + **stub controller** |
-| FR-MAINT-08 | Maintenance staff see only assigned requests. | Permission template + policy design; policy not yet implemented |
-| FR-MAINT-09 | A scheduled job should auto-detect SLA breaches and notify. | Planned |
+| FR-MAINT-05 | SLA due time derived from priority and breach can be detected. | Implemented in F-20 (auto-set) / F-22 (breach detection) |
+| FR-MAINT-06 | Requests can be assigned; comments and attachments are supported. | Comments/assignment implemented in F-20; attachment upload endpoints still planned |
+| FR-MAINT-07 | Maintenance CRUD is exposed via API with policies. | Implemented in F-20 |
+| FR-MAINT-08 | Maintenance staff see only assigned requests. | Implemented in F-20 (assigned-only policy) |
+| FR-MAINT-09 | A scheduled job auto-detects SLA breaches and notifies. | Implemented in F-22 |
 
 ### FR-NOTIF — Notifications
 
 | ID | Requirement | State |
 |----|-------------|-------|
 | FR-NOTIF-01 | Raising a proposal notifies org admins and property managers (mail + database). | Implemented |
-| FR-NOTIF-02 | Approving a proposal notifies all renters on the lease (mail + database). | Implemented (type bug — doc 13) |
-| FR-NOTIF-03 | Rent-due reminders and lease-expiry warnings are planned. | Planned |
+| FR-NOTIF-02 | Approving a proposal notifies all renters on the lease (mail + database). | Implemented (notification type bug fixed in F-03) |
+| FR-NOTIF-03 | Rent-due reminders and lease-expiry warnings. | Implemented in F-22 |
 | FR-NOTIF-04 | Database notifications table exists. | Implemented |
 
 ### FR-API — API contract
@@ -218,7 +218,7 @@ and in doc 07 §8 — no new requirement is needed.
 | FR-API-01 | All endpoints are under `/api/v1` and return JSON. | Implemented |
 | FR-API-02 | Success envelope: `{status, message, data}`; error envelope: `{status, error_code, message, errors}`. | Implemented (`ApiResponse`) |
 | FR-API-03 | Stable error codes defined in `ApiErrorCode` (validation, auth, not-found, plan, etc.). | Implemented |
-| FR-API-04 | Resource routes exist for properties, units (shallow nested), leases, maintenance requests; custom routes for payments, proposals, roles, user-role assignment. | Implemented (controllers mostly stub) |
+| FR-API-04 | Resource routes for properties, units, leases, maintenance, payments, proposals, roles, user-role assignment. | Implemented (F-05/F-13/F-20/F-06) |
 | FR-API-05 | API versioning leaves room for `/api/v2`. | Implemented (bootstrap comment) |
 | FR-API-06 | endpoints should support filtering/pagination where lists grow. | Implemented (F-23: every list endpoint paginates 20 with one envelope) |
 
@@ -232,13 +232,13 @@ and in doc 07 §8 — no new requirement is needed.
 | NFR-SEC-02 | Cross-organization data access must be impossible, including via direct model queries. | Global scope; test explicitly (including `withoutGlobalScopes` misuse) |
 | NFR-SEC-03 | Password hashing via Laravel `hashed` cast / `Hash::make`; never store plain text. | In place |
 | NFR-SEC-04 | Tokens expire (default 7 days) and old tokens are revoked on login. | In place |
-| NFR-SEC-05 | Stripe webhooks must verify signatures and be idempotent. | Planned |
+| NFR-SEC-05 | Stripe webhooks must verify signatures and be idempotent. | Implemented in F-14 |
 | NFR-SEC-06 | Authorization must use permissions, not hardcoded role-name checks, so org customisation is respected. | Policies use `$user->can()` |
-| NFR-SEC-07 | Occupant (`lease_occupants`) PII must be stored as encrypted/sensitive attributes and be visible only to the lease's organization staff and the submitting renter — never to other co-tenants. No global account, invitation or portal access is created for an occupant. | Proposed (FR-RP-39) |
+| NFR-SEC-07 | Occupant (`lease_occupants`) PII must be stored as encrypted/sensitive attributes and be visible only to the lease's organization staff and the submitting renter — never to other co-tenants. No global account, invitation or portal access is created for an occupant. | Implemented in F-08/F-29/F-32 |
 | NFR-AUD-01 | Rent changes must be append-only revisions with `reason` and `created_by_user_id`. | In place |
 | NFR-AUD-02 | Increment proposals store current, proposed and approved rents plus reviewer, time and note. | In place |
 | NFR-AUD-03 | Payments store gateway identifiers and `meta` JSON for traceability. | In place |
-| NFR-AUD-04 | Occupant (`lease_occupants`) create/update/delete emits an append-only audit event (actor, organization, lease, action, time) with no identity-document values in the payload. | Proposed (FR-RP-39) |
+| NFR-AUD-04 | Occupant (`lease_occupants`) create/update/delete emits an append-only audit event (actor, organization, lease, action, time) with no identity-document values in the payload. | Implemented in F-08/F-29 |
 | NFR-REL-01 | Historical invoices remain correct after rate changes. | Guaranteed by `rentEffectiveOn` + charge snapshots |
 | NFR-REL-02 | Scheduled job must be safe to re-run (no duplicate proposals). | Implemented via pending check |
 | NFR-PERF-01 | Rent-increment job must `chunkById(100)` over leases to bound memory. | Implemented |
@@ -246,7 +246,7 @@ and in doc 07 §8 — no new requirement is needed.
 | NFR-INT-01 | API responses must use one envelope so the SPA can parse uniformly. | In place |
 | NFR-INT-02 | Errors must expose stable `error_code` values, never internal exception text in production. | In place |
 | NFR-CFG-01 | Environment-driven DB, Redis, mail, Stripe, Sanctum and frontend settings. | `.env.example` present |
-| NFR-TEST-01 | Pest coverage for proration, effective rent, increment flow, webhook idempotency and tenant isolation. | Planned (doc 14) |
+| NFR-TEST-01 | Pest coverage for proration, effective rent, increment flow, webhook idempotency and tenant isolation. | Implemented; 186 tests / 785 assertions green (2026-11-29) |
 | NFR-DOC-01 | Specification must remain the single reference during implementation; code changes must be reflected here. | This deliverable |
 
 ---

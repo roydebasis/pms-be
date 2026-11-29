@@ -1,6 +1,8 @@
 # 16 — Renter Portal — API & Data Contract
 
-> **Status: Specification only — no code written.**
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
+> **Status (historical): specification only — no code written at the time.**
 > This document is the machine-readable-facing companion to
 > [15-renter-self-service-feature-spec.md](15-renter-self-service-feature-spec.md).
 > It defines the renter-portal API surface, envelopes, error codes, request/response

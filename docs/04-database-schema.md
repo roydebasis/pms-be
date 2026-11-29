@@ -1,5 +1,7 @@
 # 04 — Database Schema (Implemented)
 
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
 Source: `database/migrations/*` in this repository. This document describes the
 **implemented** schema, not just the ERD. Types are MySQL-style Eloquent schema
 types. `bigint id PK` is an auto-incrementing unsigned big integer (`$table->id()`).

@@ -350,7 +350,7 @@ Organization (aggregate root)
 | BR-13 | Rejecting a proposal leaves rent unchanged and reschedules the next due date. |
 | BR-14 | `rent_increment_percent` and `rent_increment_flat_amount` are mutually exclusive (application rule — DQ). |
 | BR-15 | Charge balance = `amount_due + late_fee_applied − amount_paid`. |
-| BR-16 | A charge is `paid` when balance ≤ 0, `partial` when 0 < paid < due, `pending` when unpaid, `overdue` when past due and unpaid (state update logic not yet implemented). |
+| BR-16 | A charge is `paid` when balance ≤ 0, `partial` when 0 < paid < due, `pending` when unpaid, `overdue` when past due and unpaid (state update logic implemented in F-12/F-13). |
 | BR-17 | Online payment webhook events are idempotent by `stripe_payment_intent_id`. |
 | BR-18 | Maintenance SLA due = created/lodged time + 4h/24h/72h/168h by priority. |
 | BR-19 | SLA is breached when unresolved and `sla_due_at` is past. |

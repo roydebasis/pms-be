@@ -1,5 +1,7 @@
 # 11 — Notifications
 
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
 ## 1. Infrastructure
 
 - `notifications` table: `id` (uuid PK), `type`, `notifiable_type`, `notifiable_id`,

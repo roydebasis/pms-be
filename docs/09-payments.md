@@ -11,8 +11,9 @@ charge (invoice). The system must support:
   accurate outstanding balance.
 - **Refunds / failed payments** as explicit states.
 
-Current state: schema and model exist; controller is a stub; allocation logic is
-not implemented. This document is the specification for building it.
+Current state: implemented in F-13 (manual/partial/refunds + allocation), F-14
+(Stripe), F-27 (method catalogue + proofs) and F-31 (SSLCommerz). This document
+records the resulting contract.
 
 ## 2. Payment record (`payments` table)
 
@@ -21,10 +22,10 @@ not implemented. This document is the specification for building it.
 | `organization_id` | Required; auto-filled from auth user / copied from lease. |
 | `lease_id` | Required — every payment is tied to a lease. |
 | `rent_charge_id` | Optional — null means unallocated (e.g. advance payment). |
-| `paid_by_user_id` | Required; currently a staff `User`. DQ-05 **ACCEPTED / RESOLVED** (Planned): nullable polymorphic payer — `paid_by_tenant_id` alongside `paid_by_user_id` — so renters can pay directly. |
+| `paid_by_user_id` | Staff payer. DQ-05 **implemented in F-13**: nullable polymorphic payer — `paid_by_tenant_id` alongside `paid_by_user_id` — so renters can pay directly. |
 | `amount` | decimal(10,2), must be > 0 for a normal payment. |
 | `currency` | string(3), default `BDT`. |
-| `method` | `card` / `ach` / `cash` / `check` / `other`. |
+| `method` | `cash`, `bank_transfer`, `bkash`, `nagad`, `sslcommerz`, `card`, `ach`, `check`, `other` (F-27/F-31); `gateway` selects `stripe` / `sslcommerz` / `null`. |
 | `status` | `pending` / `succeeded` / `failed` / `refunded`. |
 | `stripe_payment_intent_id` | Nullable, indexed — idempotency key for online flows. |
 | `stripe_charge_id` | Nullable, indexed. |
@@ -174,18 +175,18 @@ accepted DQ-05: `paid_by_tenant_id` alongside `paid_by_user_id`).
   amount, `status = refunded`, linked to the same charge, with a negative effect on
   `amount_paid`. **DQ-10 ACCEPTED / RESOLVED:** refunds are new rows with
   `status=refunded` and a negative allocation against `amount_paid`; original payment
-  amount is never mutated (Planned — not implemented).
+  amount is never mutated (implemented in F-13/F-31).
 - Overpayment. **DQ-11 ACCEPTED / RESOLVED:** overpayments become a lease-level credit
   balance, applied to oldest open charges first, then the next due charge; displayed
-  separately (Planned — not implemented).
-- `payments.status = refunded` exists; no action uses it yet.
+  separately (partial in F-13: overpayments tracked; dedicated credit-balance projection deferred).
+- `payments.status = refunded` is used by refund actions (F-13/F-31).
 
 ## 9. Reporting / queries
 
 - `GET /payments` — list with filters `lease_id`, `rent_charge_id`, `status`,
   `method`, date range; org-scoped.
-- Planned: "payments received vs outstanding" on dashboard; per-charge payment
-  history; per-tenant statement combining charges and payments.
+- Implemented: "payments received vs outstanding" and per-charge payment history
+  (F-17/F-18); only the per-tenant statement remains deferred.
 
 ## 10. Tests required (for implementation phase)
 

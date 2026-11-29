@@ -1,6 +1,8 @@
 # 15 — Renter Self-Service Portal — Feature Specification
 
-> **Status: Specification only — no code written.**
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
+> **Status (historical): specification only — no code written at the time.**
 > This document specifies the renter-facing (software *Tenant* / *Renter*) self-service
 > portal for multi-organization renters. It defines behaviour, authorization,
 > balances, document handling, security and acceptance criteria. It is a

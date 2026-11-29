@@ -1,6 +1,8 @@
 # 17 — Renter Subsystem — Architecture Assessment, Implementation Plan & Spec Alignment
 
-> **Status: Specification only — no code written.**
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
+> **Status (historical): specification only — no code written at the time.**
 > This document is an **architectural assessment and implementation plan**. It does not
 > contain PHP, migrations, controllers, policies, routes, seeders or tests. It resolves a
 > conflict between the confirmed product brief and the existing renter specifications

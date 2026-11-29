@@ -85,13 +85,10 @@ Full month (2026-10-01 → 2026-10-31): `amountDue = 1650.00`, due 2026-10-01.
 
 ### 5.2 Open specification points
 
-- No DB uniqueness on `(lease_id, period_start)`; re-running generation for the
-  same period can duplicate a charge. **DQ-06 is ACCEPTED / RESOLVED** (Planned — not
-  implemented): both a DB unique index on `(lease_id, period_start)` and an
-  action-level guard for charges.
-- No scheduled job yet that generates monthly charges for all active leases.
-  **DQ-07 is now resolved** (org-level configurable schedule, §10; planned, not
-  implemented) — `GenerateRentChargeAction` exists but is not called automatically yet.
+- DB uniqueness on `(lease_id, period_start)` and an action-level guard prevent
+  duplicate charges (DQ-06, implemented in F-03/F-12).
+- Monthly charge generation is scheduled for all active leases (DQ-07, implemented
+  in F-12/F-16; org-level configurable schedule, §10).
 - If a period spans a revision boundary, the action uses the rate at
   `period_start` for the whole period; splitting a period across rates is not
   specified (accepted simplification; note for tests).
@@ -108,10 +105,10 @@ isOverdue()  = status != 'paid' && due_date->isPast()
 
 - Lease fields `late_fee_grace_days`, `late_fee_type` (`flat`/`percentage`),
   `late_fee_amount` and charge field `late_fee_applied` exist.
-- **Missing:** the job/rule that computes and posts a late fee after the grace
-  period, and the logic that transitions charge status as payments arrive
-  (FR-RENT-13). Payment allocation is specified in doc 9.
-- **DQ-08 (ACCEPTED / RESOLVED; Planned — not implemented):** late fee = flat
+- Late fees are computed and posted by `PostLateFees` after the grace period, and
+  charge status transitions as payments arrive (FR-RENT-13, implemented in F-13).
+  Payment allocation is specified in doc 9.
+- **DQ-08 (ACCEPTED / RESOLVED; implemented in F-13):** late fee = flat
   `late_fee_amount` (or % of `amount_due` when `late_fee_type=percentage`), applied
   ONCE per charge after `late_fee_grace_days` past due; posted as its own append-only
   ledger line; no compounding; default 0 disables it.
@@ -124,7 +121,7 @@ isOverdue()  = status != 'paid' && due_date->isPast()
 | `rent_increment_percent` | e.g. `10.00` = 10%. Mutually exclusive with flat amount (BR-14). |
 | `rent_increment_flat_amount` | e.g. `150.00` added to current rent. |
 | `rent_increment_frequency_months` | Default 12; used to advance `next_increment_due_date` after review. |
-| `rent_increment_proposal_lead_days` | **New — DQ-43, Planned / not implemented.** Default **7**; `0` = raise on the due date. Number of days *before* `next_increment_due_date` a `manual_approval` proposal is raised. An optional org-level default in `organizations.settings` applies when the lease value is unset. |
+| `rent_increment_proposal_lead_days` | **Implemented in F-15 (DQ-43).** Default **7**; `0` = raise on the due date. Number of days *before* `next_increment_due_date` a `manual_approval` proposal is raised. An optional org-level default in `organizations.settings` applies when the lease value is unset. |
 | `next_increment_due_date` | Indexed; job now selects `next_increment_due_date − lead_days <= today` (was `<= today`; DQ-43). |
 
 `Lease::calculateNextRent()`:
@@ -167,7 +164,7 @@ processLease():
       // else: do nothing (no duplicate spam; due date unchanged until review)
 ```
 
-**Normative (DQ-43 — ACCEPTED, Planned / not implemented):** a `manual_approval`
+**Normative (DQ-43 — ACCEPTED, implemented in F-15):** a `manual_approval`
 proposal is raised up to `rent_increment_proposal_lead_days` days *before* the increment
 is due, giving managers time to review. The still-pending-proposal guard is unchanged, so
 no duplicate proposals are raised on subsequent daily runs during the lead window. `auto`
@@ -246,35 +243,28 @@ sequenceDiagram
     Action->>Mail: notify all tenants
 ```
 
-## 9. Specification issues in current implementation
+## 9. Previously open implementation issues (now resolved)
 
-These are tracked in doc 13; most relevant here:
+These were tracked in doc 13; most relevant here:
 
-1. `ReviewRentIncrementProposalAction::notifyTenants()` type-hints `User` but
-   iterates `$proposal->lease->tenants`, which are `Tenant` models → `TypeError`
-   on approval. Needs Tenant notification route/type fix.
-2. `RaiseRentIncrementProposalAction` uses `User::where(...)->role([...])`; with the
-   custom scoped `Role` model this works in a job context only if guard/org
-   resolution is correct — jobs have no auth user, so role lookup by name needs a
-   Role instance or an explicit org-scoped query (the `where('organization_id', …)`
-   on users helps, but `role()` still calls `findByName`). Test this path.
-3. No uniqueness guard on charges per period (DQ-06 **ACCEPTED / RESOLVED**: both a DB
-   unique index on `(lease_id, period_start)` and an action-level guard; Planned).
-4. No automatic monthly charge generation (DQ-07 **resolved** — see §10; still planned),
-   late-fee posting (DQ-08 **ACCEPTED / RESOLVED**, Planned) or invoice document rendering
-   (FR-RENT-12 / DQ-27 **ACCEPTED / RESOLVED**, Planned; dompdf is installed but unused).
-5. Mutual exclusivity of percent/flat increment is not enforced (BR-14).
-6. Approving uses `effective_from = lease.next_increment_due_date` from the proposal;
-   DQ-09 **ACCEPTED / RESOLVED** applies if reviewed after `effective_from`: clamp the
-   new rate's effective date to the review date (later of proposal effective date and
-   approval date); no retroactive re-billing; manager may create a separate adjustment
-   charge.
+1. `ReviewRentIncrementProposalAction::notifyTenants()` type-hinted `User` while
+   iterating `Tenant` models — fixed in F-03 with regression coverage.
+2. `RaiseRentIncrementProposalAction` role lookup outside an authenticated request —
+   fixed in F-03 using an explicit org-scoped `Role` instance.
+3. Uniqueness guard on charges per period — enforced in F-03 (DB index) and F-12
+   (action-level guard), DQ-06.
+4. Monthly charge generation, late-fee posting and invoice PDF rendering —
+   implemented in F-12, F-13 and F-16 (DQ-07/DQ-08/FR-RENT-12).
+5. Percent/flat increment mutual exclusivity — enforced by the model saving guard
+   (BR-14, D-37).
+6. Backdated increment approval — clamps `effective_from` to the review date with
+   no retroactive re-billing, implemented in F-15 (DQ-09).
 
-## 10. Configured invoice generation and delivery (planned — DQ-07 resolved)
+## 10. Configured invoice generation and delivery (implemented — DQ-07 resolved)
 
-> **Status: Planned feature, not implemented.** DQ-07 is resolved with the recommendation
-> below; it is not a statement that a scheduler exists today (`GenerateRentChargeAction`
-> still must be called manually — see §5.2 and §9).
+> **Status: Implemented in F-12/F-16.** `GenerateRentChargeAction` is scheduled and
+> `DeliverInvoiceJob` handles PDF delivery and the DQ-44 retry policy. The settings
+> below are normative and backed by the running implementation.
 
 Organizations configure, in their own settings (`organizations.settings`, DQ-07), when
 rent invoices/charges are generated and delivered:
@@ -288,7 +278,7 @@ rent invoices/charges are generated and delivered:
 | Invoice template | Organization's selected template | Renders the PDF for each charge (FR-RENT-12 / DQ-27; D-15). |
 | Failure / retry policy | Max **3 attempts total** (initial delivery + 2 retries); retry intervals **15 minutes, then 1 hour**; a hard bounce stops retries immediately. After final failure: mark delivery `invoice_delivery_failed`, alert org admins in-app and by email, and expose a manual "resend invoice" action. Failed email never suppresses the in-app notification; every outcome is audit-logged. Retries apply to delivery only — never regenerate the charge or re-notify a channel that already succeeded. Generation failures use the same bounded retry/backoff. | **DQ-44 ACCEPTED / RESOLVED** (normative; recommendation accepted 2026-11-24). |
 
-Rules (normative for the planned feature):
+Rules (normative, implemented in F-12/F-16):
 
 1. **Generation** uses the existing `GenerateRentChargeAction` rules in §5 for every
    eligible active lease: rate from `rentEffectiveOn(periodStart)`, proration, and
@@ -322,7 +312,7 @@ proposal notifications — rather than hard-coded to `org_admin`/`property_manag
 (FR-RENT-15; Proposed). Two existing defects block this flow and must be fixed first:
 **D-25** (`notifyTenants()` type-hints `User` while iterating `Tenant`, breaking approval)
 and **D-28** (job-time role lookup fails with no auth user, breaking proposal raising).
-**DQ-43 is ACCEPTED / RESOLVED (Planned — not implemented):** the proposal itself is now
+**DQ-43 is ACCEPTED / RESOLVED (implemented in F-13):** the proposal itself is now
 raised `rent_increment_proposal_lead_days` days **before** `next_increment_due_date`
 (default **7**, `0` = raise on the due date; optional org-level default in
 `organizations.settings`) instead of only on/after the due date. This is one early

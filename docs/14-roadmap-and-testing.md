@@ -6,7 +6,7 @@
 - The Laravel scaffold already contains: migrations/models for the core domain,
   tenancy scope, Spatie RBAC, auth endpoints, increment actions/job, two
   notifications, error handling and scheduled increment job.
-- Everything labelled *Stub*, *Planned* or *Missing* in doc 13 remains to be built.
+- Doc 13 records previously unimplemented components as resolved; only explicitly deferred items remain.
 
 ## 2. Recommended build order
 

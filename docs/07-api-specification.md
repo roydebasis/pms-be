@@ -1,4 +1,4 @@
-# 07 â€” API Specification (v1)
+# 07 — API Specification (v1)
 
 ## 1. General
 
@@ -58,8 +58,8 @@
 | `SERVER_ERROR` | 500 |
 | `RESET_LINK_FAILED` | 422 |
 | `INVALID_RESET_TOKEN` | 422 |
-| `EMAIL_ALREADY_VERIFIED` | â€” |
-| `INVALID_VERIFICATION_LINK` | â€” |
+| `EMAIL_ALREADY_VERIFIED` | — |
+| `INVALID_VERIFICATION_LINK` | — |
 
 Production 5xx messages are generic with a reference UUID; local/staging include
 the exception message and reference. Validation/`ModelNotFound`/auth exceptions
@@ -67,37 +67,37 @@ have bespoke renderers; everything else goes through a catch-all renderer.
 
 ### 1.3 Implementation status legend
 
-- âœ… **Implemented** â€” controller has behaviour.
-- ðŸŸ¡ **Partial** â€” route + some logic, gaps remain.
-- â¬œ **Stub** â€” controller class is empty; route will 500/empty until built.
+- ✅ **Implemented** — controller has behaviour.
+- 🟡 **Partial** — route + some logic, gaps remain.
+- ⬜ **Stub** — controller class is empty; route will 500/empty until built.
 
 ---
 
 ## 2. Authentication endpoints (public unless noted)
 
-### 2.1 `POST /auth/register` âœ…
+### 2.1 `POST /auth/register` ✅
 Body: `organization_name`, `owner_name`, `email`, `billing_email`, `password`,
 `password_confirmation`, `phone` (see doc 6 for rules).
-`201` â†’ success envelope with `user.id`, `user.email`, `token`, `token_type`.
+`201` → success envelope with `user.id`, `user.email`, `token`, `token_type`.
 
-### 2.2 `POST /auth/login` âœ…
+### 2.2 `POST /auth/login` ✅
 Body: `{ "email": "...", "password": "..." }`.
-`200` â†’ `{ user: {id, email}, token, token_type: "Bearer" }`; `401 INVALID_CREDENTIALS` on failure.
+`200` → `{ user: {id, email}, token, token_type: "Bearer" }`; `401 INVALID_CREDENTIALS` on failure.
 
-### 2.3 `POST /auth/forgot-password` âœ…
-Body: `{ "email": "..." }`. `200` â†’ "Password reset link sent to your email."
-Failure â†’ `422 RESET_LINK_FAILED`.
+### 2.3 `POST /auth/forgot-password` ✅
+Body: `{ "email": "..." }`. `200` → "Password reset link sent to your email."
+Failure → `422 RESET_LINK_FAILED`.
 
-### 2.4 `POST /auth/reset-password` âœ…
+### 2.4 `POST /auth/reset-password` ✅
 Body: `{ email, password, password_confirmation, token }`.
-`200` â†’ "Password reset successfully."; failure â†’ `422 INVALID_RESET_TOKEN`.
+`200` → "Password reset successfully."; failure → `422 INVALID_RESET_TOKEN`.
 
-### 2.5 `POST /auth/logout` âœ… (auth required)
+### 2.5 `POST /auth/logout` ✅ (auth required)
 Invalidates the current token.
 
 ---
 
-## 3. Properties â€” âœ… implemented in F-05
+## 3. Properties — ✅ implemented in F-05
 
 | Method | Path | Intended behaviour | Permission |
 |--------|------|--------------------|------------|
@@ -113,7 +113,7 @@ auto-filled/verified by the global scope.
 
 ---
 
-## 4. Units â€” âœ… implemented in F-05 (shallow nested)
+## 4. Units — ✅ implemented in F-05 (shallow nested)
 
 | Method | Path | Intended behaviour |
 |--------|------|--------------------|
@@ -128,7 +128,7 @@ Fields: `unit_number` (unique per property), `bedrooms`, `bathrooms`,
 
 ---
 
-## 5. Leases â€” âœ… implemented in F-05
+## 5. Leases — ✅ implemented in F-05
 
 | Method | Path | Intended behaviour | Permission |
 |--------|------|--------------------|------------|
@@ -148,64 +148,70 @@ array of tenant IDs (with a `is_primary` flag).
 
 ---
 
-## 6. Payments â€” â¬œ stub controller, ðŸŸ¡ routes
+## 6. Payments — implemented (F-13/F-14/F-27/F-31)
 
-| Method | Path | Intended behaviour |
-|--------|------|--------------------|
-| POST | `/payments/intent` | Create Stripe PaymentIntent; return client secret. Body: `rent_charge_id` or `lease_id`, `amount`. |
+| Method | Path | Behaviour |
+|--------|------|-----------|
+| POST | `/payments/intent` | Create Stripe PaymentIntent; return client secret. |
+| POST | `/payments` | Record manual payment; allocation via `AllocatePaymentAction` (F-13). |
 | GET | `/payments` | List payments (filter by `lease_id`, `status`, `method`). |
+| POST | `/payments/{payment}/refunds` | Create a refund (F-13/F-31). |
+| GET/POST | `/payments/{payment}/proof` | Payment proof link/upload (F-27). |
+| GET | `/payment-methods` | Config-driven method/gateway catalogue (F-27/F-31). |
+| POST | `/webhooks/stripe` | Signature-verified, idempotent webhook (F-14). |
+| POST | `/webhooks/sslcommerz/ipn` | IPN settlement, validated via Order Validation API (F-31). |
+| GET/POST | `/webhooks/sslcommerz/{success,fail,cancel}` | Advisory redirects, never authoritative (F-31). |
 
-Missing endpoints to specify/add: `POST /payments` (manual payment), `POST /payments/{payment}/refund`,
-`POST /webhooks/stripe` (signature-verified, idempotent). See doc 9.
+See doc 9 and `docs/api/F-31-sslcommerz.md` for the full contract.
 
 ---
 
-## 7. Rent increment proposals â€” âœ… implemented
+## 7. Rent increment proposals — implemented (F-15)
 
 ### 7.1 `GET /rent-increment-proposals`
-- `authorize('viewAny', RentIncrementProposal::class)` â†’ `rent_increment_proposals.view`.
+- `authorize('viewAny', RentIncrementProposal::class)` → `rent_increment_proposals.view`.
 - Query param `status` (default `pending`).
 - Returns paginated (20) proposals with `lease.unit.property`, newest first.
-- Response currently raw paginator JSON (not wrapped in `ApiResponse`).
+- Response uses the paginated `ApiResponse` envelope (`data` + `meta`/`links`, F-23).
 
-### 7.2 `POST /rent-increment-proposals/{proposal}/approve` âœ…
-- `authorize('update', $proposal)` â†’ `rent_increment_proposals.review`.
+### 7.2 `POST /rent-increment-proposals/{proposal}/approve` ✅
+- `authorize('update', $proposal)` → `rent_increment_proposals.review`.
 - Body (all optional):
   - `override_type`: `fixed` | `percentage` (omit to accept system proposal),
-  - `override_value`: numeric â‰¥ 0, required if `override_type` set,
-  - `note`: string â‰¤ 1000.
+  - `override_value`: numeric ≥ 0, required if `override_type` set,
+  - `note`: string ≤ 1000.
 - Behaviour: apply revision, set `approved_rent`, advance next due date, notify renters.
 - Response: `{ "status": "approved", "approved_rent": 18150.00 }`.
-- Re-reviewing a non-pending proposal â†’ `422` (field `status`).
+- Re-reviewing a non-pending proposal → `422` (field `status`).
 
-### 7.3 `POST /rent-increment-proposals/{proposal}/reject` âœ…
-- Body: `{ "note"?: string â‰¤ 1000 }`.
+### 7.3 `POST /rent-increment-proposals/{proposal}/reject` ✅
+- Body: `{ "note"?: string ≤ 1000 }`.
 - Response: `{ "status": "rejected" }`.
 
 ---
 
-## 8. Roles â€” âœ… implemented
+## 8. Roles — implemented (F-06)
 
 | Method | Path | Behaviour |
 |--------|------|-----------|
 | GET | `/roles` | Org's roles with `permissions:id,name` (`roles.view`). |
 | GET | `/roles/available-permissions` | Alphabetical list of permission names. |
-| POST | `/roles` | `{name, permissions[]}` â†’ `201`, role with permissions. |
-| PUT | `/roles/{role}` | `{permissions[]}` â†’ updated role. |
+| POST | `/roles` | `{name, permissions[]}` → `201`, role with permissions. |
+| PUT | `/roles/{role}` | `{permissions[]}` → updated role. |
 | DELETE | `/roles/{role}` | `{status: "deleted"}`; blocked for system/assigned roles. |
 
 ---
 
-## 9. User role assignment â€” âœ… implemented
+## 9. User role assignment — implemented (F-06)
 
-`POST /users/{targetUser}/role` â€” body `{ "role_id": 3 }`.
-- `authorize('update', $targetUser)` â†’ same org + `users.update`.
+`POST /users/{targetUser}/role` — body `{ "role_id": 3 }`.
+- `authorize('update', $targetUser)` → same org + `users.update`.
 - Role must belong to target user's org, else `422 role_id`.
 - Response: user with `roles:id,name`.
 
 ---
 
-## 10. Maintenance requests â€” â¬œ stub controller
+## 10. Maintenance requests — implemented (F-20)
 
 | Method | Path | Intended behaviour |
 |--------|------|--------------------|
@@ -215,12 +221,12 @@ Missing endpoints to specify/add: `POST /payments` (manual payment), `POST /paym
 | PUT/PATCH | `/maintenance-requests/{id}` | Update / change status / assign |
 | DELETE | `/maintenance-requests/{id}` | Delete |
 
-Additional endpoints to add: comment creation, attachment upload, assignment.
-See doc 10.
+Comment creation and assignment are implemented (F-20); attachment upload
+remains the only deferred item. See doc 10.
 
 ---
 
-## 11. Dashboard â€” commented out
+## 11. Dashboard — commented out
 
 `GET /dashboard/summary` exists only as a comment in the router. Planned payload:
 occupancy %, rent collected vs outstanding, open maintenance count, expiring leases.
@@ -229,8 +235,8 @@ occupancy %, rent collected vs outstanding, open maintenance count, expiring lea
 
 ## 12. Suggested API conventions for the implementation phase
 
-1. Wrap **all** responses in `ApiResponse` for consistency (proposal/role endpoints
-   currently return raw JSON).
+1. All responses now use the `ApiResponse` envelope (F-23); keep new endpoints
+   consistent with it.
 2. Use FormRequests for every endpoint (currently only auth has them).
 3. Apply `authorizeResource()` in controllers or call `$this->authorize()` explicitly.
 4. Validate org consistency: nested resources must belong to the user's org.

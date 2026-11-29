@@ -1,5 +1,7 @@
 # 12 — Technical Architecture
 
+> **Status note (2026-11-29):** This is the original design snapshot. In-line *Planned — not implemented* labels are historical; the current implementation status is [PROGRESS.md](PROGRESS.md), and all DQ decisions are accepted/resolved.
+
 ## 1. Stack
 
 | Layer | Technology / package |

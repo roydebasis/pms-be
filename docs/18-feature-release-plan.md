@@ -64,6 +64,7 @@ re-litigate them mid-feature.
 | **R4** | Renter self-service portal | F-17…F-20 | A renter can see and act on all authorized tenancies in one account |
 | **R5** | Support, notifications, hardening | F-21…F-23 | Support access time-boxed, docs/ERD synced, CI and performance baselines set |
 | **R6** | Expenses, reporting & localization (added 2026-11-27) | F-24…F-30 | Expenses and receipts tracked, reports/CSV exports available, BD defaults and document categories in place |
+| **R7** | Uploads & shared primitives (added 2026-11-29) | F-31…F-35 | SSLCommerz, occupant documents, typed lease documents, avatars/logos and the shared private-upload helper |
 
 Dependencies flow forward only. A feature **must not** be started if a feature it
 depends on is not released; the agent must stop and report the blocked dependency.
@@ -393,11 +394,20 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** localization tests green; docs/examples all use BDT; full suite green.
 - **Gate:** **DO NOT START until user confirms F-30.**
 
-### R7 — Identity documents (added 2026-11-29)
+### R7 — Uploads & shared primitives (added 2026-11-29)
 
 > Product-owner decision 2026-11-29: after F-31, new upload work proceeds
 > feature-by-feature. F-32 covers only occupant identity documents; lease
-> agreements and avatars/logos are future features.
+> agreements and avatars/logos were implemented in F-33 and F-34.
+
+#### F-31 — SSLCommerz gateway
+- **Goal:** hosted-redirect gateway alongside Stripe, settled by IPN + Order Validation API with reconciliation and refunds.
+- **Depends on:** F-13, F-14.
+- **In scope:** env-driven credentials/callbacks, `payment_sessions`, risk hold, hourly reconciliation, refund API; `bkash`/`nagad` aliases; Stripe retained for `card`.
+- **Tests:** session creation, idempotent callbacks, validation, reconciliation, refunds; no secret in audit logs.
+- **API docs:** `docs/api/F-31-sslcommerz.md`; staff/renter/webhook OpenAPI updated.
+- **Exit:** suite green; review `APPROVED`.
+- **Gate:** confirmed 2026-11-28 (`proceed with F-31`).
 
 #### F-32 — Occupant identity document
 - **Goal:** one optional NID/passport/birth-certificate scan per lease occupant (SD-2.1, SD-11.1).
@@ -467,15 +477,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 
 ---
 
-## 7. Current status (2026-11-27)
+## 7. Current status (2026-11-29)
 
 | Item | State |
 |------|-------|
 | Specs docs 01–21 | **Finalized**; DQ-01…45 accepted/resolved; source-document audit closed |
-| Architecture decisions AD-01…AD-16 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained |
+| Architecture decisions AD-01…AD-19 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained; AD-17 avatars/logos; AD-18 shared upload helper; AD-19 lease document checklist |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 144 tests, 585 assertions, all passing (2026-11-28) |
+| Full suite at last run | 186 tests, 785 assertions, all passing (2026-11-29) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |

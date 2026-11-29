@@ -1,6 +1,6 @@
 # Zoniq — Specification Documentation
 
-> **Status: F-00…F-31 implemented and released — no planned features remain.**
+> **Status: F-00…F-35 implemented and released — no planned features remain.**
 > This suite began as a specification derived from `zoniq_erd.html` and the
 > Laravel scaffold. It is now kept in parity with the implementation; residual
 > ERD/code discrepancies remain recorded in
@@ -54,14 +54,14 @@ is still missing.
 | 15 | [15-renter-self-service-feature-spec.md](15-renter-self-service-feature-spec.md) | Renter self-service portal: features, user stories, authorization model, balance formulas, retention (global `tenants` identity + org profiles) |
 | 16 | [16-renter-portal-api-and-data-contract.md](16-renter-portal-api-and-data-contract.md) | Renter/staff API surface, envelopes, error codes, JSON examples, confirmed data-model deltas, negative-test matrix, traceability |
 | 17 | [17-renter-architecture-assessment-and-plan.md](17-renter-architecture-assessment-and-plan.md) | Renter subsystem alignment verdict, target architecture, registration/association workflows, lifecycle, NFRs/tests, 8-phase plan, acceptance traceability, decisions DQ-29…DQ-42 (accepted) |
-| 18 | [18-feature-release-plan.md](18-feature-release-plan.md) | **Master delivery plan**: AD-01…AD-15, seven releases R0…R6, 31 feature cards F-00…F-30 with scope, exit criteria and confirmation gates |
+| 18 | [18-feature-release-plan.md](18-feature-release-plan.md) | **Master delivery plan**: AD-01…AD-19, eight releases R0…R7, 36 feature cards F-00…F-35 with scope, exit criteria and confirmation gates |
 | 19 | [19-agentic-delivery-workflow.md](19-agentic-delivery-workflow.md) | AI-assisted feature loop: roles, artifact templates, test taxonomy, code-review rubric, definition of done, stop rules |
 | 20 | [20-api-documentation-contract.md](20-api-documentation-contract.md) | Frontend-facing API contract: four surfaces, envelope/errors, endpoint template, conventions, Scramble as the OpenAPI generator (AD-11 resolved) |
 | — | [`features/`](features/) | One spec + plan + review per feature; [F-00 spec](features/F-00-module-skeleton.md) and [F-00 plan](features/F-00-plan.md) are first |
 | — | [`api/`](api/) | Agent-readable conventions plus generated OpenAPI 3.1 specs under `api/openapi/` |
 | 21 | [21-source-document-coverage-audit.md](21-source-document-coverage-audit.md) | Finalized audit of the product owner's summary doc; 30 covered / 12 partial / 19 planned / 1 deferred / 2 excluded; all decisions accepted |
 | 22 | [22-deployment-runbook.md](22-deployment-runbook.md) | Environment requirements, first install, releases, queue/scheduler, CI and rollback |
-| — | [PROGRESS.md](PROGRESS.md) | **Living progress tracker** — current phase, F-00…F-30 status, decision log, completed work, next actions |
+| — | [PROGRESS.md](PROGRESS.md) | **Living progress tracker** — current phase, F-00…F-35 status, decision log, completed work, next actions |
 
 ## 3. Sources of truth
 
@@ -71,9 +71,9 @@ is still missing.
 2. **The Laravel application itself** — migrations, Eloquent models, actions,
    jobs, policies, controllers, routes, config and seeders. The authoritative
    *implemented* schema is in [04-database-schema.md](04-database-schema.md).
-3. **`README.md`** — existing project notes and stated intended behaviour
-   (Stripe webhooks, Vue SPA, planned jobs). Intentions not yet implemented are
-   labelled as such.
+3. **`README.md`** — project notes and intended behaviour (Stripe/SSLCommerz
+   webhooks, the separate Vue SPA in `pms-fe`, scheduled jobs). Intentions not
+   yet implemented are labelled as such.
 
 When sources conflict, this suite does **not** silently pick one: it documents
 the implementation, documents the conceptual model, and lists the conflict in
@@ -108,4 +108,4 @@ document 13 for a product decision.
 | Authorization | Spatie roles (org-scoped) + per-model policies + explicit `platform.*` abilities (no Gate bypass) |
 | Payments | Stripe PaymentIntents and SSLCommerz (IPN + validation, reconciliation, refunds) + manual methods |
 | Frontend | Separate Vue SPA (`pms-fe`) using bearer tokens; no Node/asset build in this repo |
-| Tests | Pest — 144 tests / 585 assertions green (2026-11-28) |
+| Tests | Pest — 186 tests / 785 assertions green (2026-11-29) |
