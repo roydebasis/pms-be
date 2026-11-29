@@ -150,6 +150,9 @@ array of tenant IDs (with a `is_primary` flag).
 
 ## 6. Payments — implemented (F-13/F-14/F-27/F-31)
 
+Staff dashboard summary: `GET /dashboard/summary` (F-36) returns org-scoped
+KPIs and permission-gated sections; see `docs/api/F-36-staff-dashboard-summary.md`.
+
 | Method | Path | Behaviour |
 |--------|------|-----------|
 | POST | `/payments/intent` | Create Stripe PaymentIntent; return client secret. |

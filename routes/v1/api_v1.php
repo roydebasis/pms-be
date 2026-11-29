@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\AvatarController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DocumentCategoryController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\ExpenseController;
@@ -110,6 +111,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::patch('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'update']);
     Route::delete('/leases/{lease}/guarantors/{guarantor}', [GuarantorController::class, 'destroy']);
 
+    Route::get('/dashboard/summary', DashboardController::class);
     Route::get('/reports/monthly-income', [ReportController::class, 'monthlyIncome']);
     Route::get('/reports/property-income', [ReportController::class, 'propertyIncome']);
     Route::get('/reports/income-vs-expense', [ReportController::class, 'incomeVsExpense']);

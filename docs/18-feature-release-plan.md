@@ -64,7 +64,7 @@ re-litigate them mid-feature.
 | **R4** | Renter self-service portal | F-17…F-20 | A renter can see and act on all authorized tenancies in one account |
 | **R5** | Support, notifications, hardening | F-21…F-23 | Support access time-boxed, docs/ERD synced, CI and performance baselines set |
 | **R6** | Expenses, reporting & localization (added 2026-11-27) | F-24…F-30 | Expenses and receipts tracked, reports/CSV exports available, BD defaults and document categories in place |
-| **R7** | Uploads & shared primitives (added 2026-11-29) | F-31…F-35 | SSLCommerz, occupant documents, typed lease documents, avatars/logos and the shared private-upload helper |
+| **R7** | Uploads & shared primitives (added 2026-11-29) | F-31…F-36 | SSLCommerz, occupant documents, typed lease documents, avatars/logos, shared private-upload helper and staff dashboard summary |
 
 Dependencies flow forward only. A feature **must not** be started if a feature it
 depends on is not released; the agent must stop and report the blocked dependency.
@@ -445,6 +445,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** full suite green; Pint/CI green; review `APPROVED`.
 - **Gate:** confirmed 2026-11-29 (`proceed with AD-18`).
 
+#### F-36 — Staff dashboard summary
+- **Goal:** unblock the frontend P0.3 gate with one purpose-built staff endpoint instead of client-side aggregation of paginated resources.
+- **Depends on:** F-02, F-03, F-05, F-12, F-13, F-15, F-17, F-20, F-23, F-25, F-29.
+- **In scope:** `GET /api/v1/dashboard/summary`; org-scoped read model in the Reporting module; KPIs plus permission-gated approval queue, payments, activity feed and maintenance watchlist; decimal-string money and org currency.
+- **Tests:** exact KPI math, cross-org isolation, permission gating, currency override, empty org, read-only behavior.
+- **API docs:** `docs/api/F-36-staff-dashboard-summary.md`; docs 07/20 updated; staff OpenAPI regenerated.
+- **Exit:** full suite green; Pint/CI green; review `APPROVED`; frontend handoff emitted.
+- **Gate:** confirmed 2026-11-29 (`yes` to F-36 after P0.3 decision).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -485,7 +494,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | Architecture decisions AD-01…AD-19 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained; AD-17 avatars/logos; AD-18 shared upload helper; AD-19 lease document checklist |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 186 tests, 785 assertions, all passing (2026-11-29) |
+| Full suite at last run | 194 tests, 834 assertions, all passing (2026-11-29) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |
@@ -524,4 +533,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-33 | **Released 2026-11-29** — lease document checklist; review `APPROVED` |
 | F-34 | **Released 2026-11-29** — avatars and logos; review `APPROVED` |
 | F-35 | **Released 2026-11-29** — shared private upload helper; review `APPROVED` |
+| F-36 | **Released 2026-11-29** — staff dashboard summary endpoint; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

@@ -9,12 +9,12 @@
 
 ## 1. Current phase
 
-**F-35 released — shared private upload helper complete.**
+**F-36 released — staff dashboard summary endpoint complete (frontend P0.3 unblocked).**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-19, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-31 on 2026-11-28; F-32…F-35 on 2026-11-29.
+  F-22…F-31 on 2026-11-28; F-32…F-36 on 2026-11-29.
 - No feature is currently planned. New backend work requires a new product decision.
 
 ---
@@ -59,6 +59,7 @@
 | F-33 | Lease document checklist | **Released 2026-11-29** | Config-driven typed catalogue with visibility, many files per lease, staff/renter signed access, advisory checklist; 10 new tests |
 | F-34 | Avatars and logos | **Released 2026-11-29** | Private 1:1 image slots + signed URLs for users, tenants, organizations and platform admins; 18 new tests |
 | F-35 | Shared private upload helper | **Released 2026-11-29** | `PrivateUpload` primitive across twelve controllers; zero OpenAPI diff; 4 new tests |
+| F-36 | Staff dashboard summary | **Released 2026-11-29** | `GET /dashboard/summary` with org-scoped KPIs and permission-gated sections; 8 new tests |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -101,9 +102,9 @@ insights (product owner, 2026-11-27).
 
 ## 5. Outstanding actions
 
-1. Product owner confirms the next feature (recommended: F-01 platform identity).
-2. F-03 owns the 10 pre-existing Scramble `UnknownType` diagnostics recorded in
-   [F-00-review.md](features/F-00-review.md).
+1. No feature is currently planned; new backend work requires a product decision.
+2. F-03 owns the 10 historical Scramble `UnknownType` diagnostics recorded in
+   [F-00-review.md](features/F-00-review.md) (non-blocking).
 3. Regenerate OpenAPI exports (`composer docs:api`) whenever routes/contracts change;
    generation requires a migrated database.
 
@@ -113,7 +114,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 186 passed / 785 assertions (2026-11-29) |
+| `php artisan test --compact` | 194 passed / 834 assertions (2026-11-29) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -159,3 +160,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-29 | F-33 released: typed lease-document checklist; 164 tests / 694 assertions green |
 | 2026-11-29 | F-34 released: private avatars/logos with signed URLs; 182 tests / 770 assertions green |
 | 2026-11-29 | F-35 released: shared private upload helper; 186 tests / 785 assertions green; OpenAPI unchanged |
+| 2026-11-29 | F-36 released: staff dashboard summary endpoint; 194 tests / 834 assertions green |

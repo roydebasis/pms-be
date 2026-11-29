@@ -174,6 +174,7 @@ Accept: application/json
 | File uploads (F-32) | multipart `file`, private disk, generated filename, config-driven MIME/size limits; metadata endpoints return a temporary signed URL (never a storage path) and the serve route rechecks authorization |
 | Lease documents (F-33) | config-driven type catalogue with `shared`/`staff_only` visibility; many typed files per lease; renter surface only lists shared types; checklist is advisory and never changes lease status |
 | Avatars/logos (F-34) | one private image slot per entity; metadata derived from storage (`path_set`, `mime`, `size`, `uploaded_at`) and exposed through signed URLs; no storage path or public URL |
+| Staff dashboard (F-36) | one `GET /dashboard/summary` returns org-scoped KPIs and permission-gated sections; null means not permitted, empty array means permitted but empty; never aggregate paginated lists in the client |
 | Idempotency | mutating endpoints that may be retried accept `Idempotency-Key`; document supported endpoints explicitly |
 | Write responses | `201` for creates, `200` for updates/deletes, full resource in `data` |
 | Token in URL | **never** — invitation tokens go in the request body, never query strings or logs |

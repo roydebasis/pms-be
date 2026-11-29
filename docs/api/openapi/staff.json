@@ -792,6 +792,259 @@
                 }
             }
         },
+        "/dashboard/summary": {
+            "get": {
+                "operationId": "v1.dashboard",
+                "tags": [
+                    "Dashboard"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "kpis": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_properties": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "total_units": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "occupied_units": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "occupancy_rate": {
+                                                            "type": "number"
+                                                        },
+                                                        "active_leases": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "rent_collected_this_month": {
+                                                            "type": "string"
+                                                        },
+                                                        "outstanding_dues": {
+                                                            "type": "string"
+                                                        },
+                                                        "overdue_charges": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_properties",
+                                                        "total_units",
+                                                        "occupied_units",
+                                                        "occupancy_rate",
+                                                        "active_leases",
+                                                        "rent_collected_this_month",
+                                                        "outstanding_dues",
+                                                        "overdue_charges"
+                                                    ]
+                                                },
+                                                "rent_approval_queue": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "count": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "items": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "lease_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "proposed_rent": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "created_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "lease_id",
+                                                                    "proposed_rent",
+                                                                    "created_at"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "count",
+                                                        "items"
+                                                    ]
+                                                },
+                                                "recent_payments": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "amount": {
+                                                                "type": "string"
+                                                            },
+                                                            "method": {
+                                                                "type": "string"
+                                                            },
+                                                            "paid_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "amount",
+                                                            "method",
+                                                            "paid_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "activity_feed": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "event_type": {
+                                                                "type": "string"
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "event_type",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "maintenance_watchlist": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "sla_due_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "title",
+                                                            "status",
+                                                            "sla_due_at"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "currency",
+                                                "period",
+                                                "kpis",
+                                                "rent_approval_queue",
+                                                "recent_payments",
+                                                "activity_feed",
+                                                "maintenance_watchlist"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/lease-documents/{document}/serve": {
             "get": {
                 "operationId": "staff.lease-documents.serve",
@@ -9500,7 +9753,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.user.update_110",
+                "operationId": "v1.user.update_111",
                 "tags": [
                     "User"
                 ],
@@ -9579,7 +9832,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.user.update_111",
+                "operationId": "v1.user.update_112",
                 "tags": [
                     "User"
                 ],
