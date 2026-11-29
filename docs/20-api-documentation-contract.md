@@ -171,6 +171,7 @@ Accept: application/json
 | Pagination | F-23: `?page=` (1-based); `per_page` fixed at 20 in v1. `data` is the item array; `meta` has `current_page`, `last_page`, `per_page`, `total`; `links` has `first`, `last`, `prev`, `next` |
 | Filtering | query params only; unknown org/lease ids return an empty page, never data from another scope |
 | Gateway selection (F-31) | method catalogue returns `{value, label, gateway}`; frontend posts `method` to select `stripe` or `sslcommerz`; gateway redirects are advisory and IPN + validation are authoritative |
+| File uploads (F-32) | multipart `file`, private disk, generated filename, config-driven MIME/size limits; metadata endpoints return a temporary signed URL (never a storage path) and the serve route rechecks authorization |
 | Idempotency | mutating endpoints that may be retried accept `Idempotency-Key`; document supported endpoints explicitly |
 | Write responses | `201` for creates, `200` for updates/deletes, full resource in `data` |
 | Token in URL | **never** — invitation tokens go in the request body, never query strings or logs |

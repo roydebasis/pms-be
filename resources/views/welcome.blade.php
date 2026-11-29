@@ -41,13 +41,17 @@
                 Property management API backend. This service exposes the JSON
                 API v1 for staff, renters, platform admins and payment webhooks.
             </p>
-            <p>Interactive API documentation is available at:</p>
-            <ul>
-                <li><a href="{{ url('/docs/api') }}"><code>/docs/api</code></a> — staff</li>
-                <li><a href="{{ url('/docs/renter') }}"><code>/docs/renter</code></a> — renter</li>
-                <li><a href="{{ url('/docs/platform') }}"><code>/docs/platform</code></a> — platform</li>
-                <li><a href="{{ url('/docs/webhooks') }}"><code>/docs/webhooks</code></a> — webhooks</li>
-            </ul>
+            @if (class_exists(\Dedoc\Scramble\Scramble::class))
+                <p>Interactive API documentation is available at:</p>
+                <ul>
+                    <li><a href="{{ url('/docs/api') }}"><code>/docs/api</code></a> — staff</li>
+                    <li><a href="{{ url('/docs/renter') }}"><code>/docs/renter</code></a> — renter</li>
+                    <li><a href="{{ url('/docs/platform') }}"><code>/docs/platform</code></a> — platform</li>
+                    <li><a href="{{ url('/docs/webhooks') }}"><code>/docs/webhooks</code></a> — webhooks</li>
+                </ul>
+            @else
+                <p>API documentation is not included in this build.</p>
+            @endif
             <p>
                 The web application is a separate Vue SPA. Source, specifications
                 and release status live in the <code>pms-be</code> repository.

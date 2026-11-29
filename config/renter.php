@@ -29,6 +29,23 @@ return [
         'signed_url_ttl_minutes' => 10,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Occupant identity documents (F-32)
+    |--------------------------------------------------------------------------
+    |
+    | One optional PDF/image per occupant (NID, passport or birth certificate).
+    | Staff-managed, but kept beside the document policy so upload limits stay
+    | consistent with tenant and property documents. Signed URLs reuse the
+    | documents.signed_url_ttl_minutes value.
+    |
+    */
+
+    'occupant_documents' => [
+        'mimes' => 'pdf,jpg,jpeg,png',
+        'max_kilobytes' => 10240,
+    ],
+
     'audit' => [
         'retention_days' => 365,
     ],

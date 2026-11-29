@@ -11,6 +11,9 @@ use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -93,4 +96,204 @@ it('rejects occupant ids from another lease', function () {
     $this->withToken(participantsAdminToken($organization));
 
     $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}")->assertNotFound();
+});
+
+describe('occupant identity document', function () {
+    beforeEach(function () {
+        Storage::fake('local');
+    });
+
+    it('uploads a pdf and exposes metadata without the storage path', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+        $this->withToken(participantsAdminToken($organization));
+
+        $response = $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertCreated();
+
+        $metadata = $response->json('data.identity_document');
+        expect($metadata['original_name'])->toBe('nid.pdf')
+            ->and($metadata['mime'])->toBe('application/pdf')
+            ->and($metadata['size'])->toBeGreaterThan(0);
+
+        $occupant->refresh();
+        expect($occupant->identity_document_path)->toStartWith('occupant-documents/'.$organization->id.'/');
+        Storage::assertExists($occupant->identity_document_path);
+        expect($response->json('data'))->not->toHaveKey('identity_document_path');
+
+        $audit = RenterAuditLog::where('event_type', 'occupant.identity_document_uploaded')->firstOrFail();
+        expect($audit->meta)->not->toHaveKey('path')->and($audit->meta)->toHaveKey('occupant_id');
+    });
+
+    it('accepts images and removes the previous file on replacement', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+        $this->withToken(participantsAdminToken($organization));
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->image('passport.jpg'),
+        ])->assertCreated();
+
+        $firstPath = $occupant->fresh()->identity_document_path;
+        Storage::assertExists($firstPath);
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->image('birth-certificate.png'),
+        ])->assertCreated()->assertJsonPath('data.identity_document.original_name', 'birth-certificate.png');
+
+        $secondPath = $occupant->fresh()->identity_document_path;
+        expect($secondPath)->not->toBe($firstPath);
+        Storage::assertMissing($firstPath);
+        Storage::assertExists($secondPath);
+    });
+
+    it('returns a signed url that stops working when membership is revoked', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+        $membership = OrganizationMembership::factory()->for(User::factory())->for($organization, 'organization')->create();
+        $admin = $membership->user;
+        $role = Role::where('organization_id', $organization->id)->where('name', 'org_admin')->firstOrFail();
+        $admin->assignRole($role);
+        $issued = $admin->createToken('test');
+        $issued->accessToken->active_organization_id = $organization->id;
+        $issued->accessToken->save();
+        $this->withToken($issued->plainTextToken);
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertCreated();
+
+        $url = $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document")
+            ->assertOk()->json('data.url');
+
+        $download = $this->get($url)->assertOk();
+        expect($download->headers->get('Content-Disposition'))->toContain('nid.pdf');
+
+        $viewed = RenterAuditLog::where('event_type', 'occupant.identity_document_viewed')->firstOrFail();
+        expect($viewed->meta)->toHaveKey('occupant_id')
+            ->and($viewed->meta)->toHaveKey('lease_id')
+            ->and($viewed->meta)->not->toHaveKey('path');
+
+        $membership->update(['is_active' => false]);
+        $this->get($url)->assertNotFound();
+        expect(RenterAuditLog::where('event_type', 'occupant.identity_document_viewed')->count())->toBe(1);
+    });
+
+    it('rejects invalid files with 422', function (string $case) {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+        $this->withToken(participantsAdminToken($organization));
+
+        $file = match ($case) {
+            'missing' => null,
+            'type' => UploadedFile::fake()->create('notes.txt', 1, 'text/plain'),
+            'size' => UploadedFile::fake()->create('huge.pdf', 10241, 'application/pdf'),
+        };
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", ['file' => $file])
+            ->assertUnprocessable()->assertJsonValidationErrors(['file']);
+    })->with(['missing', 'type', 'size']);
+
+    it('returns 401 without a token and 403 without the update permission', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertUnauthorized();
+
+        $viewer = User::factory()->create();
+        OrganizationMembership::factory()->for($viewer)->for($organization, 'organization')->create();
+        $issued = $viewer->createToken('test');
+        $issued->accessToken->active_organization_id = $organization->id;
+        $issued->accessToken->save();
+
+        $this->withToken($issued->plainTextToken)
+            ->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+                'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+            ])->assertForbidden();
+    });
+
+    it('returns 404 for an occupant from another lease and 403 for a tampered signature', function () {
+        $organization = Organization::factory()->create();
+        $unit = Unit::factory()->for(Property::factory()->for($organization)->create())->create();
+        $lease = Lease::factory()->for($unit)->create();
+        $otherLease = Lease::factory()->for($unit)->create();
+        $occupant = LeaseOccupant::factory()->for($otherLease)->create();
+        $this->withToken(participantsAdminToken($organization));
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertNotFound();
+        $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document")->assertNotFound();
+
+        $owned = LeaseOccupant::factory()->for($lease)->create();
+
+        $this->get('/api/v1/occupant-identity-documents/'.$owned->id.'/serve?user_id=1&signature=invalid')
+            ->assertForbidden();
+    });
+
+    it('returns 404 for an occupant in another organization', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $foreignOrg = Organization::factory()->create();
+        $foreignLease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($foreignOrg)->create())->create())->create();
+        $foreignOccupant = LeaseOccupant::factory()->for($foreignLease)->create();
+
+        $admin = User::factory()->create();
+        OrganizationMembership::factory()->for($admin)->for($organization, 'organization')->create();
+        $admin->assignRole(Role::where('organization_id', $organization->id)->where('name', 'org_admin')->firstOrFail());
+        $issued = $admin->createToken('test');
+        $issued->accessToken->active_organization_id = $organization->id;
+        $issued->accessToken->save();
+        $this->withToken($issued->plainTextToken);
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$foreignOccupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertNotFound();
+        $this->getJson("/api/v1/leases/{$lease->id}/occupants/{$foreignOccupant->id}/identity-document")
+            ->assertNotFound();
+
+        $signed = URL::temporarySignedRoute('staff.occupant-identity-documents.serve', now()->addMinutes(10), [
+            'occupant' => $foreignOccupant->id,
+            'user_id' => $admin->id,
+        ]);
+        $this->get($signed)->assertNotFound();
+    });
+
+    it('rejects expired and altered signed urls with 403', function () {
+        $organization = Organization::factory()->create();
+        $lease = Lease::factory()->for(Unit::factory()->for(Property::factory()->for($organization)->create())->create())->create();
+        $occupant = LeaseOccupant::factory()->for($lease)->create();
+
+        $admin = User::factory()->create();
+        OrganizationMembership::factory()->for($admin)->for($organization, 'organization')->create();
+        $admin->assignRole(Role::where('organization_id', $organization->id)->where('name', 'org_admin')->firstOrFail());
+        $issued = $admin->createToken('test');
+        $issued->accessToken->active_organization_id = $organization->id;
+        $issued->accessToken->save();
+        $this->withToken($issued->plainTextToken);
+
+        $this->postJson("/api/v1/leases/{$lease->id}/occupants/{$occupant->id}/identity-document", [
+            'file' => UploadedFile::fake()->create('nid.pdf', 10, 'application/pdf'),
+        ])->assertCreated();
+
+        $expired = URL::temporarySignedRoute('staff.occupant-identity-documents.serve', now()->subMinute(), [
+            'occupant' => $occupant->id,
+            'user_id' => $admin->id,
+        ]);
+        $this->get($expired)->assertForbidden();
+
+        $valid = URL::temporarySignedRoute('staff.occupant-identity-documents.serve', now()->addMinutes(10), [
+            'occupant' => $occupant->id,
+            'user_id' => $admin->id,
+        ]);
+        $this->get(str_replace('user_id='.$admin->id, 'user_id=99999', $valid))->assertForbidden();
+    });
 });

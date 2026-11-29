@@ -75,7 +75,7 @@ Renter creation on the `tenant` guard needs mapping from Tenant → unit via lea
 | PUT/PATCH | `/maintenance-requests/{id}` | Update status/assignment/priority; set/clear `resolved_at`. |
 | DELETE | `/maintenance-requests/{id}` | Delete (hard delete; cascades to comments/attachments). |
 | POST | `/maintenance-requests/{id}/comments` | Add comment (`body`) as current user. |
-| POST | `/maintenance-requests/{id}/attachments` | Upload file (multipart); store via `path`, `original_name`. `spatie/laravel-medialibrary` is available if preferred. |
+| POST | `/maintenance-requests/{id}/attachments` | Upload file (multipart); store via `path`, `original_name` on the private disk. Not wired yet — planned. |
 | POST | `/maintenance-requests/{id}/assign` | Set `assigned_to_user_id` (or use PATCH). |
 
 ## 7. Comments and attachments
@@ -83,9 +83,8 @@ Renter creation on the `tenant` guard needs mapping from Tenant → unit via lea
 - The current `user_id` FK only accepts staff users. **DQ-13 ACCEPTED / RESOLVED:**
   maintenance comments/attachments use a polymorphic author (`User` or `Tenant`) so
   renters can participate (Planned — not implemented).
-- Attachments store a storage `path` and `original_name`; validation should limit
-  file types/sizes. The `filesystems` config and `spatie/laravel-medialibrary`
-  dependency are available.
+- Attachments store a storage `path` and `original_name` on the private disk;
+  validation should limit file types/sizes. No media-library package is used.
 - Both cascade on request deletion.
 
 ## 8. SLA job (planned)

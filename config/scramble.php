@@ -4,6 +4,9 @@ use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 use Dedoc\Scramble\OpenApiVersion;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 
+// Contract host is pinned so exports never leak a developer's local APP_URL.
+$contractBaseUrl = 'http://localhost:8000';
+
 return [
     /*
      * Which routes to document. String or array form; use Scramble::routes() for custom selection.
@@ -120,8 +123,10 @@ return [
      * ],
      * ```
      */
+    'server_base_url' => $contractBaseUrl,
+
     'servers' => [
-        'Staff' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/').'/api/v1',
+        'Staff' => $contractBaseUrl.'/api/v1',
     ],
 
     /**

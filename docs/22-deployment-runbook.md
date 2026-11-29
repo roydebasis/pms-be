@@ -17,7 +17,7 @@
 composer install --no-interaction --prefer-dist --optimize-autoloader
 cp .env.example .env
 php artisan key:generate
-# configure DB_*, CACHE_STORE=redis, QUEUE_CONNECTION=redis, SESSION_DRIVER=redis
+# configure DB_*, CACHE_STORE=database, QUEUE_CONNECTION=redis, SESSION_DRIVER=database
 php artisan migrate --force
 php artisan db:seed --class=PermissionSeeder --force
 php artisan config:cache

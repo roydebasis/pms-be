@@ -17,11 +17,15 @@ class LeaseOccupant extends Model
         'organization_id', 'lease_id', 'submitted_by_tenant_id', 'name', 'phone',
         'mobile', 'email', 'relationship', 'identity_document_type',
         'identity_document_number', 'date_of_birth',
+        'identity_document_path', 'identity_document_original_name',
+        'identity_document_mime', 'identity_document_size',
+        'identity_document_uploaded_at',
     ];
 
     protected $casts = [
         'identity_document_number' => 'encrypted',
         'date_of_birth' => 'date',
+        'identity_document_uploaded_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -39,6 +43,28 @@ class LeaseOccupant extends Model
                 ]);
             });
         }
+    }
+
+    public function hasIdentityDocument(): bool
+    {
+        return $this->identity_document_path !== null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function identityDocumentMetadata(): ?array
+    {
+        if (! $this->hasIdentityDocument()) {
+            return null;
+        }
+
+        return [
+            'original_name' => $this->identity_document_original_name,
+            'mime' => $this->identity_document_mime,
+            'size' => $this->identity_document_size,
+            'uploaded_at' => $this->identity_document_uploaded_at?->toISOString(),
+        ];
     }
 
     public function lease(): BelongsTo

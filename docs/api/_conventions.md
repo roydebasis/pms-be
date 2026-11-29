@@ -24,7 +24,7 @@ A token must never work on another surface.
 { "status": "error", "error_code": "VALIDATION_ERROR", "message": "...", "errors": {} }
 ```
 
-`errors` may be `null`, `{}` or `[]` until F-03 standardizes it. Branch on
+`errors` may be `null`, `{}` or `[]` depending on the endpoint. Branch on
 `error_code`, never on message text.
 
 ## Rules
@@ -46,6 +46,9 @@ A token must never work on another surface.
   `data` as the **item array** plus top-level `meta` (`current_page`,
   `last_page`, `per_page` = 20, `total`) and `links` (`first`, `last`, `prev`,
   `next`). A foreign or out-of-range page returns an empty `data` array.
+- Uploads use multipart `file`; stored files are private and metadata endpoints
+  return a temporary signed URL, never a storage path (F-32 occupant identity
+  document is the current example).
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

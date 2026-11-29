@@ -234,7 +234,7 @@ the active organization, so no CSRF cookie, `withCredentials` or
 - The `sanctum` guard is explicitly bound to the `users` provider; renter and
   platform tokens cannot authenticate on the staff surface.
 - `config/sanctum.php` still supports stateful cookie domains for
-  first-party Blade/Inertia usage; the decoupled SPA does not use them.
+  first-party Blade sessions; the decoupled SPA does not use them.
 
 **Why `guard_name` is unchanged:** spatie/laravel-permission matches a role by
 the guard's *provider*, not its literal name. Staff roles use `guard_name =

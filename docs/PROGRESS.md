@@ -1,6 +1,6 @@
 # Zoniq — Living Progress Tracker
 
-> **Last updated:** 2026-11-28
+> **Last updated:** 2026-11-29
 > **Owner:** orchestrator agent; updated at every feature step 8/9 of
 > [doc 19](19-agentic-delivery-workflow.md#3-the-per-feature-loop).
 > This is the single status file agents should read before starting work.
@@ -9,13 +9,14 @@
 
 ## 1. Current phase
 
-**F-31 released — SSLCommerz gateway complete.**
+**F-32 released — occupant identity document upload complete.**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-16, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-31 on 2026-11-28.
-- No planned feature remains. Future work requires a new product decision.
+  F-22…F-31 on 2026-11-28; F-32 on 2026-11-29.
+- No further feature is planned. Lease agreement documents and avatars/logos
+  require separate product decisions.
 
 ---
 
@@ -55,6 +56,7 @@
 | F-29 | General audit & timeline | **Released 2026-11-28** | Append-only events, redaction, staff/renter timelines, pruning |
 | F-30 | Localization & BD defaults | **Released 2026-11-28** | BDT default, per-org override, VAT, ISO dates, currency-safe balances |
 | F-31 | SSLCommerz gateway | **Released 2026-11-28** | Hosted sessions, IPN + validation, reconciliation, refunds |
+| F-32 | Occupant identity document | **Released 2026-11-29** | One optional PDF/image per occupant, private disk, signed URLs, audited access; 10 new tests |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -106,7 +108,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 144 passed / 585 assertions (2026-11-28) |
+| `php artisan test --compact` | 154 passed / 630 assertions (2026-11-29) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -147,3 +149,5 @@ insights (product owner, 2026-11-27).
 | 2026-11-28 | F-31 released: SSLCommerz gateway + refunds; 144 tests / 585 assertions green |
 | 2026-11-28 | Fixed MySQL migration syntax: removed `after()` from two `CREATE TABLE` migrations (SQLite had masked it) |
 | 2026-11-28 | OpenAPI follow-up: bearer security, typed list arrays and real error envelope on all four specs |
+| 2026-11-29 | F-32 released: occupant identity document upload; 154 tests / 630 assertions green |
+| 2026-11-29 | Node toolchain and unused PHP packages removed; docs/`.gitignore` aligned; OpenAPI server URLs pinned |

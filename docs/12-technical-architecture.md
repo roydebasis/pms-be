@@ -11,7 +11,7 @@
 | PDF | `barryvdh/laravel-dompdf ^3.1` (invoice PDFs implemented) |
 | API docs | `dedoc/scramble` (dev); four surfaces pinned in `docs/api/openapi/` |
 | DB | MySQL 8+ / PostgreSQL 14+; migrations use portable Blueprint syntax. Shared DB with row-level isolation now; `TenantContext` keeps future PostgreSQL RLS / hybrid dedicated-DB isolation possible (AD-15, doc 05 §9) |
-| Cache/queue/session | Queue: Redis. Cache and sessions: database driver (config defaults) |
+| Cache/queue/session | Queue: Redis. Cache and sessions: database driver (effective defaults via `.env.example`) |
 | Web surface | Static introduction at `/`; no Node/asset build. The SPA is a separate repository (`pms-fe`) |
 | Dev tooling | Pest 5, Pint, Pail, Collision, Faker, Composer scripts |
 | Local server | Laravel Herd (Windows dev env) |

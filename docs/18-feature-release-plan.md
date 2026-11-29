@@ -390,6 +390,21 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** localization tests green; docs/examples all use BDT; full suite green.
 - **Gate:** **DO NOT START until user confirms F-30.**
 
+### R7 — Identity documents (added 2026-11-29)
+
+> Product-owner decision 2026-11-29: after F-31, new upload work proceeds
+> feature-by-feature. F-32 covers only occupant identity documents; lease
+> agreements and avatars/logos are future features.
+
+#### F-32 — Occupant identity document
+- **Goal:** one optional NID/passport/birth-certificate scan per lease occupant (SD-2.1, SD-11.1).
+- **Depends on:** F-03, F-05, F-08, F-19, F-28, F-29.
+- **In scope:** nullable columns on `lease_occupants`; config-driven PDF/image validation; private local storage; staff upload/metadata endpoints plus a signed serve route; audited, org-scoped access; no path in API or audit payload.
+- **Tests:** happy upload; JPG/PNG and replacement cleanup; signed URL and revocation; invalid MIME/size; 401/403; cross-lease 404; tampered signature.
+- **API docs:** `docs/api/F-32-occupant-identity-document.md`; docs 07/20 updated; staff OpenAPI regenerated.
+- **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
+- **Gate:** confirmed 2026-11-29 (F-32 first, private disk + signed URLs, separate POST endpoint).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -464,5 +479,6 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-29 | **Released 2026-11-28** — audit trail & timelines; review `APPROVED` |
 | F-30 | **Released 2026-11-28** — localization & BD defaults; review `APPROVED` |
 | F-31 | **Released 2026-11-28** — SSLCommerz hosted gateway, IPN/validation, refunds; review `APPROVED` |
-| **F-00…F-31** | **All released; no planned features remain.** |
+| **F-00…F-31** | **All released; no planned features remained at that time.** |
+| F-32 | **Released 2026-11-29** — occupant identity document upload; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

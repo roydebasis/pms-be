@@ -26,6 +26,7 @@ class OccupantResource extends JsonResource
             'email' => $occupant->email,
             'relationship' => $occupant->relationship,
             'identity_document_type' => $occupant->identity_document_type,
+            'identity_document' => $occupant->identityDocumentMetadata(),
             'date_of_birth' => $occupant->date_of_birth?->toDateString(),
         ];
     }

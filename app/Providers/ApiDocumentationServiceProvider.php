@@ -24,7 +24,7 @@ class ApiDocumentationServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $baseUrl = rtrim((string) env('APP_URL', 'http://localhost:8000'), '/');
+        $baseUrl = rtrim((string) config('scramble.server_base_url', 'http://localhost:8000'), '/');
 
         Scramble::configure()->routes(function (Route $route): bool {
             return str_starts_with($route->uri, 'api/v1/')

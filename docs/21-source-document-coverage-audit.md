@@ -84,7 +84,7 @@
 | SD-5.1 | Bank transfer | Partial | `ach` exists; no manual `bank_transfer` + reference | F-27 |
 | SD-5.1 | Mobile (bKash / Nagad) | Missing | Not in method taxonomy | F-27 |
 | SD-5.1 | Payment history per tenant | Covered | F-18; doc 16 | — |
-| SD-5.1 | Attach payment proof | Missing | `meta` only; medialibrary unused for payments | F-27 |
+| SD-5.1 | Attach payment proof | Covered | F-13/F-27: `payment_proofs` with private-disk `path`, `original_name`, `mime`, `size`; signed download URL | — |
 
 ### 6.
 

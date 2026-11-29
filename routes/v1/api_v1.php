@@ -54,6 +54,8 @@ Route::get('/tenant-documents/{document}/serve', [TenantDocumentController::clas
     ->name('staff.tenant-documents.serve');
 Route::get('/property-documents/{document}/serve', [PropertyDocumentController::class, 'serve'])
     ->name('staff.property-documents.serve');
+Route::get('/occupant-identity-documents/{occupant}/serve', [OccupantController::class, 'serveIdentityDocument'])
+    ->name('staff.occupant-identity-documents.serve');
 
 /**
  * Protected routes
@@ -81,6 +83,8 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::get('/leases/{lease}/occupants', [OccupantController::class, 'index']);
     Route::post('/leases/{lease}/occupants', [OccupantController::class, 'store']);
     Route::get('/leases/{lease}/occupants/{occupant}/document', [OccupantController::class, 'document']);
+    Route::post('/leases/{lease}/occupants/{occupant}/identity-document', [OccupantController::class, 'storeIdentityDocument']);
+    Route::get('/leases/{lease}/occupants/{occupant}/identity-document', [OccupantController::class, 'identityDocument']);
     Route::get('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'show']);
     Route::put('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'update']);
     Route::patch('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'update']);
