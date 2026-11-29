@@ -10,14 +10,16 @@ use App\Models\RenterAuditLog;
 use App\Models\Tenant;
 use App\Shared\ApiResponse;
 use App\Shared\Authorization\LeaseVisibility;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ScopedDocumentController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function tenantDocuments(Request $request): JsonResponse
     {
         /** @var Tenant $tenant */
@@ -85,9 +87,9 @@ class ScopedDocumentController extends Controller
         $tenant = Tenant::withoutGlobalScopes()->find($request->query('tenant_id'));
         abort_unless($tenant !== null, 404);
         abort_unless($this->canAccess($tenant, $document), 404);
-        abort_unless($document->path !== null && Storage::exists($document->path), 404);
+        abort_unless($this->uploads->exists($document->path), 404);
 
-        return Storage::download($document->path, $document->name);
+        return $this->uploads->download($document->path, $document->name);
     }
 
     private function canAccess(Tenant $tenant, Document $document): bool

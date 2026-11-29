@@ -8,15 +8,17 @@ use App\Models\Lease;
 use App\Models\RenterAuditLog;
 use App\Models\User;
 use App\Shared\ApiResponse;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Lease $lease): JsonResponse
     {
         $this->authorize('view', $lease);
@@ -44,7 +46,7 @@ class DocumentController extends Controller
         ]);
 
         $file = $data['file'];
-        $path = $file->store('documents/'.$lease->organization_id, 'local');
+        $path = $this->uploads->store($file, 'documents/'.$lease->organization_id);
 
         $document = Document::create([
             'organization_id' => $lease->organization_id,
@@ -86,7 +88,7 @@ class DocumentController extends Controller
     {
         $this->authorize('view', $lease);
         $this->assertWithinLease($lease, $document);
-        abort_unless($document->path !== null && Storage::disk('local')->exists($document->path), 404);
+        abort_unless($this->uploads->exists($document->path), 404);
 
         $ttl = now()->addMinutes((int) config('documents.signed_url_ttl_minutes', 10));
 
@@ -109,11 +111,11 @@ class DocumentController extends Controller
                 && $user->hasPermissionTo('leases.view', 'web'),
             404,
         );
-        abort_unless($document->path !== null && Storage::disk('local')->exists($document->path), 404);
+        abort_unless($this->uploads->exists($document->path), 404);
 
         $this->audit($document, 'document.accessed', (int) $user->id);
 
-        return Storage::disk('local')->download($document->path, $document->name);
+        return $this->uploads->download($document->path, $document->name);
     }
 
     /**

@@ -9,14 +9,16 @@ use App\Models\RenterAuditLog;
 use App\Models\Tenant;
 use App\Shared\ApiResponse;
 use App\Shared\Authorization\RenterLeaseAccess;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentProofController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function methods(): JsonResponse
     {
         $methods = collect((array) config('billing.payment_methods'))
@@ -38,15 +40,14 @@ class PaymentProofController extends Controller
         $this->assertPayerAccess($tenant, $payment);
 
         $data = $request->validate([
-            'file' => [
-                'required', 'file',
-                'mimes:'.config('billing.payment_proof.mimes', 'pdf,jpg,jpeg,png'),
-                'max:'.config('billing.payment_proof.max_kilobytes', 10240),
-            ],
+            'file' => $this->uploads->rules(
+                (string) config('billing.payment_proof.mimes', 'pdf,jpg,jpeg,png'),
+                (int) config('billing.payment_proof.max_kilobytes', 10240),
+            ),
         ]);
 
         $file = $data['file'];
-        $path = $file->store('payment-proofs/'.$payment->organization_id, 'local');
+        $path = $this->uploads->store($file, 'payment-proofs/'.$payment->organization_id);
 
         $proof = PaymentProof::create([
             'organization_id' => $payment->organization_id,
@@ -95,9 +96,9 @@ class PaymentProofController extends Controller
         abort_unless($payment !== null, 404);
         $this->assertPayerAccess($tenant, $payment);
 
-        abort_unless($proof->path !== null && Storage::exists($proof->path), 404);
+        abort_unless($this->uploads->exists($proof->path), 404);
 
-        return Storage::download($proof->path, $proof->original_name);
+        return $this->uploads->download($proof->path, $proof->original_name);
     }
 
     private function assertPayerAccess(Tenant $tenant, Payment $payment): void

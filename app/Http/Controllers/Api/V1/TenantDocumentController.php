@@ -9,14 +9,16 @@ use App\Models\OrganizationRenter;
 use App\Models\RenterAuditLog;
 use App\Models\User;
 use App\Shared\ApiResponse;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TenantDocumentController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Organization $organization, OrganizationRenter $renter): JsonResponse
     {
         $this->authorize('view', $renter);
@@ -44,7 +46,7 @@ class TenantDocumentController extends Controller
         ]);
 
         $file = $data['file'];
-        $path = $file->store('documents/tenant/'.$organization->id, 'local');
+        $path = $this->uploads->store($file, 'documents/tenant/'.$organization->id);
 
         $document = Document::create([
             'organization_id' => $organization->id,
@@ -88,9 +90,9 @@ class TenantDocumentController extends Controller
             $user->memberships()->active()->where('organization_id', $document->organization_id)->exists(),
             404,
         );
-        abort_unless($document->category === 'tenant' && $document->path !== null && Storage::exists($document->path), 404);
+        abort_unless($document->category === 'tenant' && $this->uploads->exists($document->path), 404);
 
-        return Storage::download($document->path, $document->name);
+        return $this->uploads->download($document->path, $document->name);
     }
 
     private function matches(Organization $organization, OrganizationRenter $renter, Document $document): bool

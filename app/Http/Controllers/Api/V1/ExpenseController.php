@@ -11,14 +11,16 @@ use App\Models\RenterAuditLog;
 use App\Models\User;
 use App\Shared\ApiResponse;
 use App\Shared\Tenancy\OrganizationContext;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExpenseController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Expense::class);
@@ -86,10 +88,10 @@ class ExpenseController extends Controller
         $this->authorize('receipt', $expense);
 
         $data = $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'file' => $this->uploads->rules('pdf,jpg,jpeg,png', 10240),
         ]);
 
-        $path = $data['file']->store('expense-receipts/'.$expense->organization_id, 'local');
+        $path = $this->uploads->store($data['file'], 'expense-receipts/'.$expense->organization_id);
         $expense->update(['receipt_path' => $path]);
         $this->audit($expense, $request, 'expense.receipt.uploaded', ['path' => $path]);
 
@@ -125,9 +127,9 @@ class ExpenseController extends Controller
             404,
         );
 
-        abort_unless($expense->receipt_path !== null && Storage::exists($expense->receipt_path), 404);
+        abort_unless($this->uploads->exists($expense->receipt_path), 404);
 
-        return Storage::download($expense->receipt_path, 'receipt-'.$expense->id);
+        return $this->uploads->download($expense->receipt_path, 'receipt-'.$expense->id);
     }
 
     /**

@@ -8,14 +8,16 @@ use App\Models\Property;
 use App\Models\RenterAuditLog;
 use App\Models\User;
 use App\Shared\ApiResponse;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PropertyDocumentController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Property $property): JsonResponse
     {
         $this->authorize('view', $property);
@@ -41,7 +43,7 @@ class PropertyDocumentController extends Controller
         ]);
 
         $file = $data['file'];
-        $path = $file->store('documents/property/'.$property->organization_id, 'local');
+        $path = $this->uploads->store($file, 'documents/property/'.$property->organization_id);
 
         $document = Document::create([
             'organization_id' => $property->organization_id,
@@ -88,9 +90,9 @@ class PropertyDocumentController extends Controller
             $user->memberships()->active()->where('organization_id', $document->organization_id)->exists(),
             404,
         );
-        abort_unless($document->category === 'property' && $document->path !== null && Storage::exists($document->path), 404);
+        abort_unless($document->category === 'property' && $this->uploads->exists($document->path), 404);
 
-        return Storage::download($document->path, $document->name);
+        return $this->uploads->download($document->path, $document->name);
     }
 
     private function audit(Document $document, int $userId, string $eventType): void

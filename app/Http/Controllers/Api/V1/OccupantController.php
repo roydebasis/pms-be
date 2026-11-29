@@ -11,15 +11,17 @@ use App\Models\LeaseOccupant;
 use App\Models\RenterAuditLog;
 use App\Models\User;
 use App\Shared\ApiResponse;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OccupantController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Lease $lease): JsonResponse
     {
         $this->authorize('view', $lease);
@@ -109,7 +111,7 @@ class OccupantController extends Controller
 
         $file = $data['file'];
         $previousPath = $occupant->identity_document_path;
-        $path = $file->store('occupant-documents/'.$lease->organization_id, 'local');
+        $path = $this->uploads->store($file, 'occupant-documents/'.$lease->organization_id);
 
         DB::transaction(function () use ($occupant, $file, $path): void {
             $occupant->update([
@@ -123,9 +125,7 @@ class OccupantController extends Controller
             $this->auditIdentityDocument($occupant, 'occupant.identity_document_uploaded');
         });
 
-        if ($previousPath !== null && $previousPath !== $path && Storage::disk('local')->exists($previousPath)) {
-            Storage::disk('local')->delete($previousPath);
-        }
+        $this->uploads->deletePrevious($previousPath, $path);
 
         return ApiResponse::success(
             new OccupantResource($occupant->fresh()),
@@ -138,7 +138,7 @@ class OccupantController extends Controller
     {
         $this->authorize('view', $lease);
         $this->assertWithinLease($lease, $occupant);
-        abort_unless($occupant->hasIdentityDocument() && Storage::disk('local')->exists($occupant->identity_document_path), 404);
+        abort_unless($occupant->hasIdentityDocument() && $this->uploads->exists($occupant->identity_document_path), 404);
 
         $ttl = now()->addMinutes((int) config('renter.documents.signed_url_ttl_minutes', 10));
 
@@ -161,11 +161,11 @@ class OccupantController extends Controller
                 && $user->hasPermissionTo('leases.view', 'web'),
             404,
         );
-        abort_unless($occupant->hasIdentityDocument() && Storage::disk('local')->exists($occupant->identity_document_path), 404);
+        abort_unless($occupant->hasIdentityDocument() && $this->uploads->exists($occupant->identity_document_path), 404);
 
         $this->auditIdentityDocument($occupant, 'occupant.identity_document_viewed', (int) $user->id);
 
-        return Storage::disk('local')->download(
+        return $this->uploads->download(
             $occupant->identity_document_path,
             $occupant->identity_document_original_name ?? 'identity-document',
         );

@@ -426,6 +426,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** feature matrix green; full suite green; Pint/CI green; review `APPROVED`.
 - **Gate:** confirmed 2026-11-29 (AD-17 columns + signed URLs; "proceed to next tasks").
 
+#### F-35 — Shared private upload helper
+- **Goal:** remove duplicated upload/storage/serve/metadata logic across the twelve released upload controllers without changing any contract (AD-18).
+- **Depends on:** F-13, F-24, F-27, F-28, F-32, F-33, F-34.
+- **In scope:** `App\Shared\Uploads\PrivateUpload` primitive; refactor all user-upload controllers; focused primitive test; full suite as contract gate; zero OpenAPI diff.
+- **Tests:** primitive store/exists/delete/metadata/rules; unchanged existing suites for every touched feature; no direct `Storage::` calls left in refactored controllers.
+- **API docs:** none — no endpoint/payload changes; verify generated specs unchanged.
+- **Exit:** full suite green; Pint/CI green; review `APPROVED`.
+- **Gate:** confirmed 2026-11-29 (`proceed with AD-18`).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -504,4 +513,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-32 | **Released 2026-11-29** — occupant identity document upload; review `APPROVED` |
 | F-33 | **Released 2026-11-29** — lease document checklist; review `APPROVED` |
 | F-34 | **Released 2026-11-29** — avatars and logos; review `APPROVED` |
+| F-35 | **Released 2026-11-29** — shared private upload helper; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

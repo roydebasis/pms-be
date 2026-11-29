@@ -10,14 +10,16 @@ use App\Models\Tenant;
 use App\Shared\ApiResponse;
 use App\Shared\Authorization\LeaseVisibility;
 use App\Shared\Authorization\RenterLeaseAccess;
+use App\Shared\Uploads\PrivateUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    public function __construct(private PrivateUpload $uploads) {}
+
     public function index(Request $request, Lease $lease): JsonResponse
     {
         /** @var Tenant $tenant */
@@ -67,7 +69,7 @@ class DocumentController extends Controller
         abort_unless($document->lease_id !== null && $document->isVisibleToRenter(), 404);
         $lease = Lease::withoutGlobalScopes()->findOrFail($document->lease_id);
         abort_unless(RenterLeaseAccess::can($tenant, $lease), 404);
-        abort_unless($document->path !== null && Storage::disk('local')->exists($document->path), 404);
+        abort_unless($this->uploads->exists($document->path), 404);
 
         RenterAuditLog::create([
             'event_type' => 'document.accessed',
@@ -80,7 +82,7 @@ class DocumentController extends Controller
             'created_at' => now(),
         ]);
 
-        return Storage::disk('local')->download($document->path, $document->name);
+        return $this->uploads->download($document->path, $document->name);
     }
 
     /**
