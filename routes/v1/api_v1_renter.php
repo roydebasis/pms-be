@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Renter\BillingController;
 use App\Http\Controllers\Api\V1\Renter\DashboardController;
 use App\Http\Controllers\Api\V1\Renter\DocumentController;
 use App\Http\Controllers\Api\V1\Renter\InvitationController;
+use App\Http\Controllers\Api\V1\Renter\LoginController;
 use App\Http\Controllers\Api\V1\Renter\MaintenanceController;
 use App\Http\Controllers\Api\V1\Renter\NotificationController;
 use App\Http\Controllers\Api\V1\Renter\PaymentProofController;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 // Renter portal API — /api/v1/renter/*
 Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/auth/login', LoginController::class);
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::get('/auth/verify/{tenant}', [AuthController::class, 'verify'])
         ->middleware('signed')

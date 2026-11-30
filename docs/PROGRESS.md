@@ -1,6 +1,6 @@
 # Zoniq — Living Progress Tracker
 
-> **Last updated:** 2026-11-29
+> **Last updated:** 2026-11-30
 > **Owner:** orchestrator agent; updated at every feature step 8/9 of
 > [doc 19](19-agentic-delivery-workflow.md#3-the-per-feature-loop).
 > This is the single status file agents should read before starting work.
@@ -9,12 +9,12 @@
 
 ## 1. Current phase
 
-**F-36 released — staff dashboard summary endpoint complete (frontend P0.3 unblocked).**
+**F-37 released — renter and platform login endpoints complete (frontend Phase B unblocked).**
 
 - Spec suite: docs 01–22 complete; source-document audit closed.
 - Decisions: DQ-01…45, AD-01…AD-19, and all audit decisions accepted.
 - F-00…F-21 implemented and reviewed `APPROVED` on 2026-11-27;
-  F-22…F-31 on 2026-11-28; F-32…F-36 on 2026-11-29.
+  F-22…F-31 on 2026-11-28; F-32…F-36 on 2026-11-29; F-37 on 2026-11-30.
 - No feature is currently planned. New backend work requires a new product decision.
 
 ---
@@ -60,6 +60,7 @@
 | F-34 | Avatars and logos | **Released 2026-11-29** | Private 1:1 image slots + signed URLs for users, tenants, organizations and platform admins; 18 new tests |
 | F-35 | Shared private upload helper | **Released 2026-11-29** | `PrivateUpload` primitive across twelve controllers; zero OpenAPI diff; 4 new tests |
 | F-36 | Staff dashboard summary | **Released 2026-11-29** | `GET /dashboard/summary` with org-scoped KPIs and permission-gated sections; 8 new tests |
+| F-37 | Renter and platform login | **Released 2026-11-30** | `POST /renter/auth/login` and `/platform/auth/login`; uniform 401, throttled, token rotation; 14 new tests |
 
 **Excluded from scope:** smart/fuzzy payment matching, predictive vacancy
 insights (product owner, 2026-11-27).
@@ -114,7 +115,7 @@ insights (product owner, 2026-11-27).
 
 | Check | State |
 |-------|-------|
-| `php artisan test --compact` | 194 passed / 834 assertions (2026-11-29) |
+| `php artisan test --compact` | 208 passed / 890 assertions (2026-11-30) |
 | `vendor/bin/pint --test` | Green repo-wide (pint.json excludes generated dirs) |
 | `php artisan route:clear` / `config:clear` | Done 2026-11-27 |
 | `composer docs:api` / Scramble exports | Four files generated under `docs/api/openapi/` |
@@ -161,3 +162,4 @@ insights (product owner, 2026-11-27).
 | 2026-11-29 | F-34 released: private avatars/logos with signed URLs; 182 tests / 770 assertions green |
 | 2026-11-29 | F-35 released: shared private upload helper; 186 tests / 785 assertions green; OpenAPI unchanged |
 | 2026-11-29 | F-36 released: staff dashboard summary endpoint; 194 tests / 834 assertions green |
+| 2026-11-30 | F-37 released: renter and platform login endpoints; 208 tests / 890 assertions green |

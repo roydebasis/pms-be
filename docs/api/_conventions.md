@@ -55,6 +55,8 @@ A token must never work on another surface.
   `path_set`/`mime`/`size`/`uploaded_at` and fetched through signed URLs (F-34).
 - Staff dashboard summary (F-36): `null` section = not permitted, `[]` = permitted
   but empty; KPIs are never aggregated from paginated lists in the client.
+- Renter/platform login (F-37): uniform `INVALID_CREDENTIALS` (401), 6/min
+  throttle, per-surface bearer tokens that never cross guards.
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

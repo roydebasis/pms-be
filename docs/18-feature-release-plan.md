@@ -64,7 +64,7 @@ re-litigate them mid-feature.
 | **R4** | Renter self-service portal | F-17…F-20 | A renter can see and act on all authorized tenancies in one account |
 | **R5** | Support, notifications, hardening | F-21…F-23 | Support access time-boxed, docs/ERD synced, CI and performance baselines set |
 | **R6** | Expenses, reporting & localization (added 2026-11-27) | F-24…F-30 | Expenses and receipts tracked, reports/CSV exports available, BD defaults and document categories in place |
-| **R7** | Uploads & shared primitives (added 2026-11-29) | F-31…F-36 | SSLCommerz, occupant documents, typed lease documents, avatars/logos, shared private-upload helper and staff dashboard summary |
+| **R7** | Uploads, shared primitives & auth (added 2026-11-29) | F-31…F-37 | SSLCommerz, occupant documents, typed lease documents, avatars/logos, shared private-upload helper, staff dashboard summary and renter/platform login |
 
 Dependencies flow forward only. A feature **must not** be started if a feature it
 depends on is not released; the agent must stop and report the blocked dependency.
@@ -454,6 +454,15 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** full suite green; Pint/CI green; review `APPROVED`; frontend handoff emitted.
 - **Gate:** confirmed 2026-11-29 (`yes` to F-36 after P0.3 decision).
 
+#### F-37 — Renter and platform login endpoints
+- **Goal:** unblock frontend Phase B with surface-specific re-login for tenants and self-service login for platform admins, without sharing staff credentials (AD-03).
+- **Depends on:** F-01, F-02, F-03, F-06, F-09…F-11, F-16, F-36.
+- **In scope:** `POST /renter/auth/login` and `POST /platform/auth/login`; throttled public routes; uniform `INVALID_CREDENTIALS`; token rotation; tenant/admin metadata and abilities.
+- **Tests:** happy path, wrong/inactive credentials, guard separation, verification state, token rotation, no schema changes.
+- **API docs:** `docs/api/F-37-renter-and-platform-auth.md`; docs 06/07/20 updated; renter/platform OpenAPI regenerated.
+- **Exit:** full suite green; Pint/CI green; review `APPROVED`; frontend handoff emitted.
+- **Gate:** confirmed 2026-11-30 (`please go ahead`).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -486,7 +495,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 
 ---
 
-## 7. Current status (2026-11-29)
+## 7. Current status (2026-11-30)
 
 | Item | State |
 |------|-------|
@@ -494,7 +503,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | Architecture decisions AD-01…AD-19 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained; AD-17 avatars/logos; AD-18 shared upload helper; AD-19 lease document checklist |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 194 tests, 834 assertions, all passing (2026-11-29) |
+| Full suite at last run | 208 tests, 890 assertions, all passing (2026-11-30) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |
@@ -534,4 +543,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-34 | **Released 2026-11-29** — avatars and logos; review `APPROVED` |
 | F-35 | **Released 2026-11-29** — shared private upload helper; review `APPROVED` |
 | F-36 | **Released 2026-11-29** — staff dashboard summary endpoint; review `APPROVED` |
+| F-37 | **Released 2026-11-30** — renter and platform login endpoints; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

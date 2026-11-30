@@ -72,6 +72,10 @@ Validation rules (`RegisterRequest`):
 - **Deletes all existing tokens** for the user, then creates a new token with
   abilities `['*']` and expiry `now + config('sanctum.expiry_days')`.
 - Response: `200` envelope with `user.id`, `user.email`, `token`, `token_type`.
+- Surface-specific logins (F-37): `POST /api/v1/renter/auth/login` and
+  `POST /api/v1/platform/auth/login` use the same credential rules, token rotation
+  and `INVALID_CREDENTIALS` response, but authenticate `Tenant` / `PlatformAdmin`
+  on their own guards. See `docs/api/F-37-renter-and-platform-auth.md`.
 
 ### 2.3 Password reset
 

@@ -2,7 +2,7 @@
 
 This document began as the **action list** produced by comparing `zoniq_erd.html`,
 the product brief and the Laravel scaffold. All items are now resolved in
-F-00…F-35; the only deferred items are the maintenance attachment upload endpoints
+F-00…F-37; the only deferred items are the maintenance attachment upload endpoints
 and the dedicated lease credit-balance projection. Current status is tracked in
 [PROGRESS.md](PROGRESS.md).
 
@@ -88,7 +88,7 @@ and the dedicated lease credit-balance projection. Current status is tracked in
 | DQ-44 **(ACCEPTED / RESOLVED — implemented in F-16)** | Exact failure/retry policy for invoice generation and delivery (FR-RENT-14, DQ-07). | **Resolution:** max **3 attempts total** (initial + 2 retries), backoff **15 minutes then 1 hour**, hard bounce stops retries; after final failure `invoice_delivery_failed`, admin alerts in-app and by email, manual "resend invoice" action. Failed email never suppresses the in-app notification; outcomes are audit-logged. `DeliverInvoiceJob` implements the policy. | Product / notifications (resolved 2026-11-24; implemented in F-16) |
 | DQ-45 **(ACCEPTED / NORMATIVE — recommendation accepted)** | Do **guarantors** get their own relationship entity, and do they receive portal access by default? | **Resolution (now normative):** add a separate `lease_guarantors` relationship (distinct from tenant membership); portal access **OFF** by default, opt-in only through an explicit invitation → verification → global `tenants` account → org profile → `lease_renters` membership. `lease_renters` may still carry `renter_role = guarantor` for guarantors who *are* platform users. | Product / renter architecture (resolved 2026-11-24) |
 
-> **All DQs 01–45 are ACCEPTED / RESOLVED.** They are implemented in F-00…F-35
+> **All DQs 01–45 are ACCEPTED / RESOLVED.** They are implemented in F-00…F-37
 > except for the explicitly deferred items: the dedicated lease-level
 > credit-balance projection (DQ-11, partial) and maintenance attachment upload
 > endpoints (DQ-13, partial). DQ-29…DQ-42 are accepted and normative (doc 15
@@ -104,7 +104,7 @@ and the dedicated lease credit-balance projection. Current status is tracked in
 
 ## 6. Historical resolution order (all steps completed)
 
-> Retained for traceability; every step below was completed in F-00…F-35.
+> Retained for traceability; every step below was completed in F-00…F-37.
 
 1. Fix defects that block existing flows: D-25, D-27, D-28 (increment approval end-to-end).
 2. DQ-01, DQ-04, DQ-05 (tenancy/auth shape) are **ACCEPTED / RESOLVED**; apply their normative resolutions before building user/renter APIs.
