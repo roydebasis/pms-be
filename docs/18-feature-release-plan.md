@@ -64,7 +64,7 @@ re-litigate them mid-feature.
 | **R4** | Renter self-service portal | F-17…F-20 | A renter can see and act on all authorized tenancies in one account |
 | **R5** | Support, notifications, hardening | F-21…F-23 | Support access time-boxed, docs/ERD synced, CI and performance baselines set |
 | **R6** | Expenses, reporting & localization (added 2026-11-27) | F-24…F-30 | Expenses and receipts tracked, reports/CSV exports available, BD defaults and document categories in place |
-| **R7** | Uploads, shared primitives & auth (added 2026-11-29) | F-31…F-37 | SSLCommerz, occupant documents, typed lease documents, avatars/logos, shared private-upload helper, staff dashboard summary and renter/platform login |
+| **R7** | Uploads, shared primitives & auth (added 2026-11-29) | F-31…F-38 | SSLCommerz, occupant documents, typed lease documents, avatars/logos, shared private-upload helper, staff dashboard summary, renter/platform login and date-boundary isolation fix |
 
 Dependencies flow forward only. A feature **must not** be started if a feature it
 depends on is not released; the agent must stop and report the blocked dependency.
@@ -463,6 +463,18 @@ its ID, goal, scope and exit criteria verbatim from this document.
 - **Exit:** full suite green; Pint/CI green; review `APPROVED`; frontend handoff emitted.
 - **Gate:** confirmed 2026-11-30 (`please go ahead`).
 
+#### F-38 — Date-boundary lease visibility and deterministic rent test
+- **Goal:** restore renter lease visibility on the first of a month and make the
+  suite independent of the wall clock after the 2026-12-01 CI failures.
+- **Depends on:** F-16 (AD-04 query scope), F-27, F-31…F-34, F-37.
+- **In scope:** `LeaseVisibility` calendar-date window comparison and org-scope
+  parity with detail checks; frozen-clock boundary and 30/31-day proration tests.
+- **Tests:** start/end-today visibility, future/past exclusion, cross-org isolation
+  on list and detail, 880.00 vs 851.61 proration; five original CI failures.
+- **API docs:** none — no route or payload changes; no OpenAPI regeneration.
+- **Exit:** full suite green; Pint/CI green; review `APPROVED`.
+- **Gate:** confirmed 2026-12-01 (`i choose option 1`).
+
 ---
 
 ## 5. Cross-feature invariants (must hold after every release)
@@ -495,7 +507,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 
 ---
 
-## 7. Current status (2026-11-30)
+## 7. Current status (2026-12-01)
 
 | Item | State |
 |------|-------|
@@ -503,7 +515,7 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | Architecture decisions AD-01…AD-19 | Accepted (recorded in §2); AD-11 Scramble; AD-12 BD localization; AD-13 R6; AD-14 delivery_status; AD-15 tenancy roadmap; AD-16 Sanctum retained; AD-17 avatars/logos; AD-18 shared upload helper; AD-19 lease document checklist |
 | D-25, D-26, D-27, D-28 | Fixed, regression tests green (5 tests) |
 | Phase 1 `organization_renters` profile CRUD | Built; 9 feature tests green |
-| Full suite at last run | 208 tests, 890 assertions, all passing (2026-11-30) |
+| Full suite at last run | 210 tests, 900 assertions, all passing (2026-12-01) |
 | Pint | `vendor/bin/pint --test` green repo-wide (pint.json excludes generated dirs) |
 | F-00 | **Released 2026-11-27** — review `APPROVED`, four OpenAPI exports generated |
 | F-01 | **Released 2026-11-27** — platform identity/guard/abilities; review `APPROVED` |
@@ -544,4 +556,5 @@ its ID, goal, scope and exit criteria verbatim from this document.
 | F-35 | **Released 2026-11-29** — shared private upload helper; review `APPROVED` |
 | F-36 | **Released 2026-11-29** — staff dashboard summary endpoint; review `APPROVED` |
 | F-37 | **Released 2026-11-30** — renter and platform login endpoints; review `APPROVED` |
+| F-38 | **Released 2026-12-01** — date-boundary lease visibility and deterministic rent test; review `APPROVED` |
 | Living progress record | [PROGRESS.md](PROGRESS.md) |

@@ -10,6 +10,7 @@ use App\Models\RentCharge;
 use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Validation\ValidationException;
@@ -45,40 +46,71 @@ beforeEach(function () {
 });
 
 it('generates a full month charge and prorates a partial period', function () {
-    $action = app(GenerateRentChargeAction::class);
-    $lease = chargeLease(Organization::factory()->create());
+    Carbon::setTestNow(Carbon::parse('2026-11-30 12:00:00'));
 
-    $full = $action->execute($lease, now()->startOfMonth(), now()->endOfMonth());
-    expect((float) $full->amount_due)->toBe(1650.0)
-        ->and($full->due_date->day)->toBe(1);
+    try {
+        $action = app(GenerateRentChargeAction::class);
+        $lease = chargeLease(Organization::factory()->create());
 
-    $partialLease = chargeLease(Organization::factory()->create());
-    $partial = $action->execute(
-        $partialLease,
-        now()->startOfMonth(),
-        now()->startOfMonth()->addDays(15),
-    );
-    expect((float) $partial->amount_due)->toBe(880.0);
+        $full = $action->execute($lease, now()->startOfMonth(), now()->endOfMonth());
+        expect((float) $full->amount_due)->toBe(1650.0)
+            ->and($full->due_date->day)->toBe(1);
+
+        $partialLease = chargeLease(Organization::factory()->create());
+        $partial = $action->execute(
+            $partialLease,
+            now()->startOfMonth(),
+            now()->startOfMonth()->addDays(15),
+        );
+        expect((float) $partial->amount_due)->toBe(880.0);
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
+it('prorates by the actual number of days in the month', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-01 12:00:00'));
+
+    try {
+        $action = app(GenerateRentChargeAction::class);
+        $lease = chargeLease(Organization::factory()->create());
+        $partial = $action->execute(
+            $lease,
+            now()->startOfMonth(),
+            now()->startOfMonth()->addDays(15),
+        );
+
+        // 1650 / 31 * 16; December has 31 days, so the 30-day case does not apply.
+        expect((float) $partial->amount_due)->toBe(851.61);
+    } finally {
+        Carbon::setTestNow();
+    }
 });
 
 it('uses the historical rate from the revision effective on the period start', function () {
-    $lease = chargeLease(Organization::factory()->create());
-    LeaseRentRevision::create([
-        'organization_id' => $lease->organization_id,
-        'lease_id' => $lease->id,
-        'monthly_rent' => 1500,
-        'effective_from' => now()->subMonths(3),
-        'reason' => 'Initial',
-    ]);
-    $lease->update(['monthly_rent' => 2000]);
+    Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00'));
 
-    $charge = app(GenerateRentChargeAction::class)->execute(
-        $lease,
-        now()->subMonths(2)->startOfMonth(),
-        now()->subMonths(2)->endOfMonth(),
-    );
+    try {
+        $lease = chargeLease(Organization::factory()->create());
+        LeaseRentRevision::create([
+            'organization_id' => $lease->organization_id,
+            'lease_id' => $lease->id,
+            'monthly_rent' => 1500,
+            'effective_from' => now()->subMonths(3),
+            'reason' => 'Initial',
+        ]);
+        $lease->update(['monthly_rent' => 2000]);
 
-    expect((float) $charge->amount_due)->toBe(1500.0);
+        $charge = app(GenerateRentChargeAction::class)->execute(
+            $lease,
+            now()->subMonths(2)->startOfMonth(),
+            now()->subMonths(2)->endOfMonth(),
+        );
+
+        expect((float) $charge->amount_due)->toBe(1500.0);
+    } finally {
+        Carbon::setTestNow();
+    }
 });
 
 it('guards duplicate periods and is idempotent through the command', function () {

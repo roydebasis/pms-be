@@ -14,6 +14,7 @@ use App\Models\Unit;
 use App\Policies\RenterLeasePolicy;
 use App\Shared\Authorization\LeaseVisibility;
 use App\Shared\Authorization\RenterLeaseAccess;
+use Carbon\Carbon;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -111,6 +112,40 @@ it('keeps list and detail checks in parity', function () {
         ->and(RenterLeaseAccess::can($tenant, $hidden))->toBeFalse();
 });
 
+it('keeps list and detail access on exact tenancy window boundaries', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-01 12:00:00'));
+
+    try {
+        $organization = Organization::factory()->create();
+        $tenant = accessTenant();
+
+        $startingToday = accessLease($organization);
+        accessMembership($tenant, $startingToday, ['effective_from' => now()->toDateString()]);
+
+        $endingToday = accessLease($organization);
+        accessMembership($tenant, $endingToday, ['effective_to' => now()->toDateString()]);
+
+        $future = accessLease($organization);
+        accessMembership($tenant, $future, ['effective_from' => now()->addDay()->toDateString()]);
+
+        $past = accessLease($organization);
+        accessMembership($tenant, $past, ['effective_to' => now()->subDay()->toDateString()]);
+
+        $visible = LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->pluck('id')->all();
+
+        expect($visible)->toContain($startingToday->id)
+            ->and($visible)->toContain($endingToday->id)
+            ->and($visible)->not->toContain($future->id)
+            ->and($visible)->not->toContain($past->id)
+            ->and(RenterLeaseAccess::can($tenant, $startingToday))->toBeTrue()
+            ->and(RenterLeaseAccess::can($tenant, $endingToday))->toBeTrue()
+            ->and(RenterLeaseAccess::can($tenant, $future))->toBeFalse()
+            ->and(RenterLeaseAccess::can($tenant, $past))->toBeFalse();
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
 it('denies a tenant from another organization', function () {
     $organization = Organization::factory()->create();
     $other = Organization::factory()->create();
@@ -123,5 +158,8 @@ it('denies a tenant from another organization', function () {
         'tenancy_access_status' => TenancyAccessStatus::ACTIVE,
     ]);
 
-    expect(RenterLeaseAccess::can($tenant, $lease))->toBeFalse();
+    $listed = LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->pluck('id')->all();
+
+    expect(RenterLeaseAccess::can($tenant, $lease))->toBeFalse()
+        ->and($listed)->not->toContain($lease->id);
 });
