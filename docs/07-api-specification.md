@@ -95,6 +95,17 @@ Body: `{ email, password, password_confirmation, token }`.
 ### 2.5 `POST /auth/logout` ✅ (auth required)
 Invalidates the current token.
 
+### 2.6 `GET /auth/me` ✅ (auth required)
+Returns the authenticated staff identity plus the data the SPA needs to boot:
+`{id, name, email, phone, email_verified_at, active_organization_id,
+organizations: [{id, name, slug}], roles: [{id, name}], permissions: [string]}`.
+
+`active_organization_id` comes from the current Sanctum token and falls back to
+the first active membership. `organizations`, `roles` and `permissions` are
+restricted to active memberships and the active organization; a role from
+another organization is never returned. Missing, expired, renter or platform
+tokens receive `401 UNAUTHENTICATED`.
+
 ---
 
 ## 3. Properties — ✅ implemented in F-05

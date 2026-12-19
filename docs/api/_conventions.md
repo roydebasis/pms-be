@@ -57,6 +57,9 @@ A token must never work on another surface.
   but empty; KPIs are never aggregated from paginated lists in the client.
 - Renter/platform login (F-37): uniform `INVALID_CREDENTIALS` (401), 6/min
   throttle, per-surface bearer tokens that never cross guards.
+- Staff identity: `GET /api/v1/auth/me` returns the staff user, active
+  organization, active memberships and roles/permissions scoped to that active
+  organization; use it to rehydrate the SPA after a token is restored.
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

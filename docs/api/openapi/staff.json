@@ -2658,7 +2658,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.guarantor.update_64",
+                "operationId": "v1.guarantor.update_65",
                 "tags": [
                     "Guarantor"
                 ],
@@ -2735,7 +2735,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.guarantor.update_65",
+                "operationId": "v1.guarantor.update_66",
                 "tags": [
                     "Guarantor"
                 ],
@@ -4025,6 +4025,112 @@
                 }
             }
         },
+        "/auth/me": {
+            "get": {
+                "operationId": "auth.me",
+                "tags": [
+                    "Me"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "email_verified_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "active_organization_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "organizations": {
+                                                    "type": "string"
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "phone",
+                                                "email_verified_at",
+                                                "active_organization_id",
+                                                "organizations",
+                                                "roles",
+                                                "permissions"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/notifications": {
             "get": {
                 "operationId": "notification.index",
@@ -4812,7 +4918,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.occupant.update_58",
+                "operationId": "v1.occupant.update_59",
                 "tags": [
                     "Occupant"
                 ],
@@ -4889,7 +4995,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.occupant.update_59",
+                "operationId": "v1.occupant.update_60",
                 "tags": [
                     "Occupant"
                 ],
@@ -9753,7 +9859,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.user.update_111",
+                "operationId": "v1.user.update_112",
                 "tags": [
                     "User"
                 ],
@@ -9832,7 +9938,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.user.update_112",
+                "operationId": "v1.user.update_113",
                 "tags": [
                     "User"
                 ],
@@ -10325,13 +10431,22 @@
                         ],
                         "properties": {
                             "original_name": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "mime": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "size": {
-                                "type": "string"
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
                             },
                             "uploaded_at": {
                                 "type": [
@@ -10458,10 +10573,16 @@
                         "type": "string"
                     },
                     "paid_by_user_id": {
-                        "type": "integer"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "paid_by_tenant_id": {
-                        "type": "string"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 },
                 "required": [

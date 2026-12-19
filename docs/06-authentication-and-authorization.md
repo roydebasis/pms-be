@@ -107,6 +107,15 @@ and reset-token table. `POST /api/v1/renter/auth/register` creates the account,
 returns a bearer token and a signed verification URL; all authenticated renter
 routes use `auth:tenant`. A staff token cannot authenticate there (AD-03).
 
+### 2.7 Staff identity — `GET /api/v1/auth/me`
+
+`auth:sanctum` only. Returns the current staff user's identity, active
+organization, active memberships and the roles/permissions effective in the
+active organization. The active organization is read from the current token (or
+the first active membership when no token organization is set); roles and
+permissions from other organizations are never returned. Missing, expired,
+renter or platform tokens receive `401 UNAUTHENTICATED`.
+
 ## 3. Authorization model
 
 Three layers combine:
