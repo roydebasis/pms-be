@@ -42,10 +42,17 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        // Self-contained for local/demo use (idempotent base seeders).
+        $this->call([
+            PermissionSeeder::class,
+            PlanSeeder::class,
+            PlatformAdminSeeder::class,
+        ]);
+
         $now = now();
 
         // -----------------------------------------------------------------
-        // F-01/F-04: platform + plans are seeded by their own seeders.
+        // F-01/F-04: platform + plans come from base seeders above.
         // -----------------------------------------------------------------
         $starter = Plan::query()->where('slug', 'starter')->first();
         $growth = Plan::query()->where('slug', 'growth')->first();

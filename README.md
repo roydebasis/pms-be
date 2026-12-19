@@ -36,6 +36,9 @@ php artisan migrate --seed
 php artisan notifications:table
 php artisan migrate
 
+# optional: sample org/users/properties/leases/payments/etc. for local demos
+php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
+
 php artisan serve
 ```
 
@@ -54,15 +57,26 @@ To run the daily rent-increment check locally:
 php artisan schedule:work
 ```
 
-Demo logins (password: `password`), created by the seeder:
+`DatabaseSeeder` intentionally seeds only base/system data (permissions, plans,
+and a platform admin when `PLATFORM_ADMIN_*` is set). Demo business data is
+separate and explicit:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
+```
+
+Demo logins (password: `password`), created by `DemoDataSeeder`:
 
 | Role | Email |
 |------|-------|
-| Platform Admin | set `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` |
+| Platform Admin | set `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD` before seeding |
 | Org Admin | orgadmin@acme.test |
+| Property Manager | manager@acme.test |
+| Accountant | accountant@acme.test |
+| Maintenance | maintenance@acme.test |
 | Tenant | tenant@acme.test |
 
-The seeded lease is set to `manual_approval` with a 10% annual increment,
+The demo lease is set to `manual_approval` with a 10% annual increment,
 due 9 months from now — dispatch `ApplyDueRentIncrementsJob` manually (or
 temporarily backdate `next_increment_due_date` in tinker) to see a proposal
 get created end-to-end.
@@ -169,7 +183,7 @@ Rent is never a single mutable value — it's a **history of dated revisions**:
   — is overridden in `App\Models\Role` to scope by the current
   authenticated user's organization automatically. That works fine inside a
   request. Outside one (seeders, queued jobs, tinker), pass a `Role`
-  *instance* instead of a bare string — see how `DatabaseSeeder` does it —
+  *instance* instead of a bare string — see how `DemoDataSeeder` does it —
   or the lookup has no organization to scope by.
 
 ### Payments

@@ -4,13 +4,24 @@ use App\Models\Lease;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoDataSeeder;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('seeds a real global tenant and links it to the demo lease', function () {
+it('seeds only base system data by default', function () {
     $this->seed(DatabaseSeeder::class);
+
+    expect(DB::table('permissions')->count())->toBeGreaterThan(0)
+        ->and(DB::table('plans')->count())->toBeGreaterThan(0)
+        ->and(DB::table('organizations')->count())->toBe(0)
+        ->and(User::count())->toBe(0)
+        ->and(Tenant::count())->toBe(0);
+});
+
+it('seeds demo data when the demo seeder is run explicitly', function () {
+    $this->seed(DemoDataSeeder::class);
 
     $tenant = Tenant::where('email', 'tenant@acme.test')->firstOrFail();
 
