@@ -12,7 +12,8 @@ class RentChargePolicy
 
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->activeMemberships()->exists()
+            && $user->hasPermissionTo('rent_charges.view', 'web');
     }
 
     public function view(User $user, RentCharge $charge): bool

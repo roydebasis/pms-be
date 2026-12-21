@@ -142,6 +142,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read']);
 
+    Route::get('/rent-charges', [RentChargeController::class, 'index']);
     Route::post('/rent-charges', [RentChargeController::class, 'store']);
     Route::post('/rent-charges/{rentCharge}/resend-invoice', [RentChargeController::class, 'resendInvoice']);
 

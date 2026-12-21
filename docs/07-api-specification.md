@@ -173,6 +173,9 @@ KPIs and permission-gated sections; see `docs/api/F-36-staff-dashboard-summary.m
 | POST | `/payments/intent` | Create Stripe PaymentIntent; return client secret. |
 | POST | `/payments` | Record manual payment; allocation via `AllocatePaymentAction` (F-13). |
 | GET | `/payments` | List payments (filter by `lease_id`, `status`, `method`). |
+| GET | `/rent-charges` | Staff rent-charge ledger list with search, status, resident, property, due-date and amount filters (F-12). |
+| POST | `/rent-charges` | Create a manual rent charge (F-12). |
+| POST | `/rent-charges/{rentCharge}/resend-invoice` | Queue invoice resend (F-12). |
 | POST | `/payments/{payment}/refunds` | Create a refund (F-13/F-31). |
 | GET/POST | `/payments/{payment}/proof` | Payment proof link/upload (F-27). |
 | GET | `/payment-methods` | Config-driven method/gateway catalogue (F-27/F-31). |
@@ -181,6 +184,22 @@ KPIs and permission-gated sections; see `docs/api/F-36-staff-dashboard-summary.m
 | GET/POST | `/webhooks/sslcommerz/{success,fail,cancel}` | Advisory redirects, never authoritative (F-31). |
 
 See doc 9 and `docs/api/F-31-sslcommerz.md` for the full contract.
+
+### 6.1 `GET /rent-charges` — staff ledger list (F-12)
+
+Requires `rent_charges.view` and an active organization membership. Returns the
+usual paginated envelope (20 rows; `due_date` descending, then `id` descending).
+Rows add `lease`, `unit`, `property`, `tenant`, and latest `payment` projections.
+
+| Query | Values | Notes |
+|-------|--------|-------|
+| `q` | string | Matches resident name/email/phone, unit number, property name, or invoice ID (`1`, `CHG-0001`, `#CHG-0001`) |
+| `status` | `all`, `paid`, `pending`, `overdue` | `pending` = pending/partial not yet past due; `overdue` = unpaid and past due |
+| `resident` | string | Resident name/email/phone search |
+| `property_id` | integer | Property in the active organization |
+| `due_from`, `due_to` | date | Inclusive due-date range; `due_to >= due_from` |
+| `amount_min`, `amount_max` | number | Inclusive `amount_due` range; `amount_max >= amount_min` |
+| `preset` | `all_time`, `this_month`, `last_month`, `this_year` | Optional convenience range; explicit due dates win. Quick presets may instead send `due_from`/`due_to` directly |
 
 ---
 
