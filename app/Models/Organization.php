@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\ProvisionDefaultRolesForOrganizationAction;
+use App\Modules\Localization\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -90,5 +91,10 @@ class Organization extends Model
     {
         return $this->subscription_status === 'trialing'
             && $this->trial_ends_at?->isFuture();
+    }
+
+    public function displayCurrency(): string
+    {
+        return app(Money::class)->currencyFor($this);
     }
 }

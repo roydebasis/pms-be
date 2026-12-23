@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreUserRequest;
 use App\Http\Requests\Api\V1\UpdateUserRequest;
+use App\Http\Requests\Api\V1\UpdateUserStatusRequest;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\OrganizationMembership;
 use App\Models\Role;
@@ -94,9 +96,33 @@ class UserController extends Controller
 
         $targetUser->update($request->validated());
 
+        if ($targetUser->status !== UserStatus::ACTIVE) {
+            $targetUser->tokens()->delete();
+        }
+
         return ApiResponse::success(
             new UserResource($targetUser->fresh()->load('roles', 'organizations')),
             'Staff member updated.',
+        );
+    }
+
+    public function updateStatus(
+        UpdateUserStatusRequest $request,
+        User $targetUser,
+        OrganizationContext $context,
+    ): JsonResponse {
+        $this->assertMember($targetUser, $context);
+        $this->authorize('update', $targetUser);
+
+        $targetUser->update(['status' => $request->validated('status')]);
+
+        if ($targetUser->status !== UserStatus::ACTIVE) {
+            $targetUser->tokens()->delete();
+        }
+
+        return ApiResponse::success(
+            new UserResource($targetUser->fresh()->load('roles', 'organizations')),
+            'Staff member status updated.',
         );
     }
 

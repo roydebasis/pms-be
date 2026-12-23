@@ -14,14 +14,18 @@ use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\GuarantorController;
 use App\Http\Controllers\Api\V1\LeaseController;
+use App\Http\Controllers\Api\V1\LeaseRentRevisionController;
 use App\Http\Controllers\Api\V1\MaintenanceRequestController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\OccupantController;
 use App\Http\Controllers\Api\V1\Organization\ActivateOrganizationController;
+use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationRenterController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentProofController;
 use App\Http\Controllers\Api\V1\PaymentRefundController;
+use App\Http\Controllers\Api\V1\PersonalAccessTokenController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyDocumentController;
 use App\Http\Controllers\Api\V1\RentChargeController;
@@ -60,6 +64,8 @@ Route::get('/property-documents/{document}/serve', [PropertyDocumentController::
     ->name('staff.property-documents.serve');
 Route::get('/occupant-identity-documents/{occupant}/serve', [OccupantController::class, 'serveIdentityDocument'])
     ->name('staff.occupant-identity-documents.serve');
+Route::get('/occupant-documents/{occupant}/serve', [OccupantController::class, 'serveDocument'])
+    ->name('staff.occupant-documents.serve');
 Route::get('/lease-documents/{document}/serve', [DocumentController::class, 'serve'])
     ->name('staff.lease-documents.serve');
 Route::get('/user-avatars/{user}/serve', [AvatarController::class, 'serveUserAvatar'])
@@ -72,6 +78,8 @@ Route::get('/organization-logos/{organization}/serve', [AvatarController::class,
  */
 Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group(function () {
     Route::post('/organizations/{organization}/activate', ActivateOrganizationController::class);
+    Route::post('/organizations', [OrganizationController::class, 'store']);
+    Route::put('/organizations/{organization}', [OrganizationController::class, 'update']);
     Route::apiResource('organizations.renters', OrganizationRenterController::class);
     Route::get('/document-categories', DocumentCategoryController::class);
     Route::post('/users/{targetUser}/avatar', [AvatarController::class, 'storeUserAvatar']);
@@ -90,6 +98,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::apiResource('properties.units', UnitController::class)->shallow();
     Route::apiResource('leases', LeaseController::class);
     Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate']);
+    Route::get('/leases/{lease}/rent-revisions', [LeaseRentRevisionController::class, 'index']);
 
     Route::get('/leases/{lease}/documents', [DocumentController::class, 'index']);
     Route::post('/leases/{lease}/documents', [DocumentController::class, 'store']);
@@ -99,6 +108,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::get('/leases/{lease}/occupants', [OccupantController::class, 'index']);
     Route::post('/leases/{lease}/occupants', [OccupantController::class, 'store']);
     Route::get('/leases/{lease}/occupants/{occupant}/document', [OccupantController::class, 'document']);
+    Route::post('/leases/{lease}/occupants/{occupant}/document', [OccupantController::class, 'storeDocument']);
     Route::post('/leases/{lease}/occupants/{occupant}/identity-document', [OccupantController::class, 'storeIdentityDocument']);
     Route::get('/leases/{lease}/occupants/{occupant}/identity-document', [OccupantController::class, 'identityDocument']);
     Route::get('/leases/{lease}/occupants/{occupant}', [OccupantController::class, 'show']);
@@ -124,6 +134,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt']);
 
     Route::apiResource('maintenance-requests', MaintenanceRequestController::class);
+    Route::get('/maintenance-requests/{maintenanceRequest}/comments', [MaintenanceRequestController::class, 'comments']);
     Route::post('/maintenance-requests/{maintenance_request}/comment', [MaintenanceRequestController::class, 'comment']);
 
     Route::post('/payments/intent', [PaymentController::class, 'createIntent']);
@@ -147,6 +158,7 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::post('/rent-charges/{rentCharge}/resend-invoice', [RentChargeController::class, 'resendInvoice']);
 
     Route::get('/rent-increment-proposals', [RentIncrementProposalController::class, 'index']);
+    Route::post('/rent-increment-proposals', [RentIncrementProposalController::class, 'store']);
     Route::post('/rent-increment-proposals/{proposal}/approve', [RentIncrementProposalController::class, 'approve']);
     Route::post('/rent-increment-proposals/{proposal}/reject', [RentIncrementProposalController::class, 'reject']);
 
@@ -163,9 +175,17 @@ Route::middleware(['auth:sanctum', 'resolve.organization', 'check.plan'])->group
     Route::get('/users/{targetUser}', [UserController::class, 'show']);
     Route::put('/users/{targetUser}', [UserController::class, 'update']);
     Route::patch('/users/{targetUser}', [UserController::class, 'update']);
+    Route::patch('/users/{targetUser}/status', [UserController::class, 'updateStatus']);
+    Route::get('/users/{targetUser}/notification-preferences', [NotificationPreferenceController::class, 'show']);
+    Route::put('/users/{targetUser}/notification-preferences', [NotificationPreferenceController::class, 'update']);
     Route::delete('/users/{targetUser}', [UserController::class, 'destroy']);
     Route::post('/users/{targetUser}/role', [UserRoleController::class, 'assign']);
 
+    Route::get('/personal-access-tokens', [PersonalAccessTokenController::class, 'index']);
+    Route::post('/personal-access-tokens', [PersonalAccessTokenController::class, 'store']);
+    Route::delete('/personal-access-tokens/{personalAccessToken}', [PersonalAccessTokenController::class, 'destroy']);
+
+    Route::get('/renter-invitations', [RenterInvitationController::class, 'index']);
     Route::post('/renter-invitations', [RenterInvitationController::class, 'store']);
     Route::post('/renter-invitations/{renterInvitation}/resend', [RenterInvitationController::class, 'resend']);
     Route::post('/renter-invitations/{renterInvitation}/cancel', [RenterInvitationController::class, 'cancel']);

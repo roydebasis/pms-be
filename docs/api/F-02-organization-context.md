@@ -74,3 +74,35 @@ The success envelope now includes organization context:
 `POST /api/v1/auth/register` returns the same organization fields. Frontend
 agents should cache `organizations` and `active_organization_id`, and refetch on
 activation or role change.
+
+
+---
+
+## `POST /api/v1/organizations` — create workspace
+
+- **Guard:** `auth:sanctum` + `resolve.organization` + `check.plan`
+- **Authorization:** any authenticated staff user may create a workspace.
+- **Body:** `name` (required), optional `billing_email`, `display_currency`
+  (3-letter uppercase ISO code; mapped to `settings.currency`), optional
+  `settings` object. `organization_id` in the body is rejected (`422`).
+- **Behaviour:** creates the organization with a 15-day trial, provisions its
+  default roles, adds the caller as an active member, assigns the `org_admin`
+  role, records `organization.created`, and switches the current token's
+  `active_organization_id` to the new workspace.
+- **Success `201`:** `OrganizationResource` data (`id`, `name`, `slug`,
+  `billing_email`, `display_currency`, `settings`, `subscription_status`,
+  `trial_ends_at`, `created_at`).
+
+## `PUT /api/v1/organizations/{organization}` — update workspace
+
+- **Authorization:** active membership plus `users.update` (org-admin proxy;
+  there is no `organizations.*` permission). Foreign organizations return `404`.
+- **Body:** optional `name`, `billing_email`, `display_currency`, `settings`.
+  `display_currency: null` clears the override so the currency falls back to
+  `BDT`; `settings` merges into the existing JSON object.
+- **Success `200`:** updated `OrganizationResource` (same keys as create);
+  records `organization.updated`.
+
+`display_currency` is always resolved (default `BDT`) from
+`settings.currency`; body `organization_id` is rejected with `422
+VALIDATION_ERROR` on both endpoints.

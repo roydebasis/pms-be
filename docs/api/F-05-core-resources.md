@@ -53,6 +53,7 @@
 | PUT/PATCH | `/api/v1/leases/{lease}` | `leases.update` |
 | DELETE | `/api/v1/leases/{lease}` | `leases.update` |
 | POST | `/api/v1/leases/{lease}/terminate` | `leases.terminate` |
+| GET | `/api/v1/leases/{lease}/rent-revisions` | `leases.view` |
 
 - List supports `?status=` and `?unit_id=`.
 - Create body includes lease fields plus optional `tenants[]`:
@@ -79,6 +80,24 @@
   `next_increment_due_date`, `unit`, `tenants` (loaded on show/store).
 - `DELETE` fails with `422` when the lease has charges or payments (F-03).
 - `POST /terminate` accepts an optional `end_date` and sets `status: terminated`.
+
+#### Rent revisions
+
+`GET /api/v1/leases/{lease}/rent-revisions` returns the lease's rent history in
+the standard paginated envelope (`?page=`, 20 per page), newest first. A lease
+in another organization returns `404 NOT_FOUND`.
+
+Revision object keys: `id`, `lease_id`, `old_rent`, `new_rent`,
+`monthly_rent`, `effective_from`, `effective_to`, `increment_mode`, `reason`,
+`created_by_user_id`, `created_at`.
+
+- `old_rent` is the immediately preceding chronological revision's rent, or
+  `null` for the earliest revision.
+- `effective_from` / `effective_to` are dates (`YYYY-MM-DD`); an open-ended
+  revision has `effective_to: null`.
+- `increment_mode` mirrors the lease's `rent_increment_mode`
+  (`auto` / `manual_approval` / `none`).
+- `new_rent` and `monthly_rent` are decimal strings.
 
 ### Frontend states
 - **Loading:** skeleton rows for list endpoints

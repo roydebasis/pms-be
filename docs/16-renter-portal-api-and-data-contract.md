@@ -170,6 +170,7 @@ All authenticated routes require `auth:tenant`. Public auth routes are marked.
 | POST | `/renter/maintenance-requests` | Create request on own unit |
 | GET | `/renter/maintenance-requests/{request}` | Show request + comments |
 | POST | `/renter/maintenance-requests/{request}/comments` | Add comment |
+| GET | `/renter/maintenance-requests/{maintenanceRequest}/comments` | Paginated comment history (`{id, body, author_id, author_name, created_at}`) |
 | GET | `/renter/notifications` | Notices/announcements/messages (paginated) |
 | GET | `/renter/profile` | Own profile + contact preferences |
 | PUT | `/renter/profile` | Update own profile |
@@ -190,8 +191,10 @@ same uniform response whether or not a global `tenants` account exists.
 | GET | `/organizations/{org}/renters/{profile}` | Show one profile in this org only (`404` if foreign). |
 | PUT | `/organizations/{org}/renters/{profile}` | Edit org-owned profile fields (name, email, phone, emergency contact, status). |
 | POST | `/organizations/{org}/renters/{profile}/associate` | Explicit staff association action (only after verification + renter consent). |
+| GET | `/renter-invitations` | List org invitations (paginated, newest first; optional `status` filter). |
 | POST | `/renter-invitations` | Create/resend an invitation (hashed token, expiry, type, org/lease context). |
-| POST | `/renter-invitations/{id}/cancel` | Cancel a `pending` invitation only. |
+| POST | `/renter-invitations/{id}/resend` | Rotate token/expiry for a `pending` invitation; non-pending → `422`. |
+| POST | `/renter-invitations/{id}/cancel` | Cancel a `pending` invitation only; non-pending → `422`. |
 
 ### 2.8 Renter-side invitations
 
@@ -285,8 +288,10 @@ Failure → `422 RESET_LINK_FAILED`.
 `{ "email", "password", "password_confirmation", "token" }`; `200` "Password reset
 successfully."; invalid/expired token → `422 INVALID_RESET_TOKEN` (tenant broker).
 
-**POST `/renter/auth/logout`** (`auth:tenant`) → `200` "Logged out."; invalidates only
-the current renter token. **Must not** invoke global `logoutOtherDevices()`.
+**POST `/renter/auth/logout`** (`auth:tenant`) → `200` success envelope with
+`data: []` and message `"Logged out."`; invalidates only the current renter
+token. **Must not** invoke global `logoutOtherDevices()`. The platform surface
+has the equivalent `POST /api/v1/platform/auth/logout`.
 
 **GET `/renter/auth/me`**
 
@@ -294,19 +299,25 @@ the current renter token. **Must not** invoke global `logoutOtherDevices()`.
 {
   "status": "success", "message": "Success",
   "data": {
-    "tenant": { "id": 42, "name": "Riley Renter", "email": "riley@example.com",
-                "email_verified_at": "2026-11-21T10:00:00Z" },
+    "tenant": {
+      "id": 42, "name": "Riley Renter", "email": "riley@example.com",
+      "phone": "555-0100", "email_verified_at": "2026-11-21T10:00:00Z",
+      "avatar": { "path_set": false, "mime": null, "size": null, "uploaded_at": null },
+      "abilities": ["view_ledger", "pay", "download_statement"]
+    },
     "organizations": [
       { "id": 1, "name": "Acme Property Mgmt" },
       { "id": 3, "name": "Northstar Rentals" }
     ]
-  },
-  "meta": { "scope": "renter", "tenant_id": 42, "organizations": [1, 3], "request_id": "01J..." }
+  }
 }
 ```
 
-> `organizations` here is derived from active memberships only. A closed lease's org
-> is omitted from interactive scope (it remains reachable read-only through its lease).
+> `organizations` is derived from organizations where the renter has at least
+> one visible lease (ordered by id). `tenant.abilities` is
+> `["view_ledger", "pay", "download_statement"]` when at least one organization
+> is reachable, otherwise `[]`. When `avatar.path_set` is true, a short-lived
+> signed avatar `url` is added to `tenant.avatar`.
 
 ### 3.2 Lease discovery
 
@@ -593,6 +604,13 @@ membership; the unit is derived from the lease, never client-supplied. Closed le
 **POST `/renter/maintenance-requests/{request}/comments`** → `{ "body": "..." }` → `201`
 comment with `author: { tenant_id: 42 }`; request must belong to the renter's lease.
 
+**GET `/renter/maintenance-requests/{maintenanceRequest}/comments`** returns the
+standard paginated envelope (`?page=`, 20 per page, oldest first). Each item is
+`{ "id": 1, "body": "...", "author_id": 42, "author_name": "Riley Renter",
+"created_at": "2026-11-20T12:00:00+00:00" }`. Staff use the equivalent
+`GET /api/v1/maintenance-requests/{maintenanceRequest}/comments`. Requests whose
+unit is not on one of the renter's visible leases return `404 NOT_FOUND`.
+
 ### 3.8 Notifications, profile & preferences
 
 **GET `/renter/notifications`**
@@ -633,13 +651,20 @@ Co-tenant-addressed notices are masked per doc 15 §7.3.
 **GET/PUT `/renter/preferences`**
 
 ```json
-// PUT request
-{ "channels": { "email": true, "sms": false, "push": false },
-  "categories": { "rent_due": true, "maintenance_updates": true, "announcements": true } }
+// GET 200 data / PUT 200 data — complete merged tree
+{
+  "channels": { "email": true, "sms": false, "push": false },
+  "categories": { "rent_due": true, "maintenance_updates": true, "announcements": true }
+}
 ```
 
-→ `200` updated preferences. Preferences may be scoped per organization id supplied as
-a selector; server derives scope from membership.
+`PUT` accepts a partial tree (any subset of the boolean `channels`/`categories`
+keys; unknown keys → `422 VALIDATION_ERROR`) and merges it into the stored
+preferences. Defaults are `email: true`, `sms: false`, `push: false`,
+`rent_due: true`, `maintenance_updates: true`, `announcements: true`. Preferences
+are stored on the authenticated tenant record; there is no per-organization
+selector in v1. The response message on update is
+`"Notification preferences updated."`.
 
 ### 3.9 Organization profiles & invitations
 
@@ -667,12 +692,28 @@ a selector; server derives scope from membership.
 }
 ```
 
-**POST `/renter-invitations`** (staff) → `201` with `{ id, organization_id,
-organization_renter_id, email, invitation_type, status: "pending", expires_at }`. A raw
-token is delivered **only** in the email link; the API returns no token.
+**GET `/renter-invitations`** (staff) returns the active organization's
+invitations in the standard paginated envelope (`?page=`, 20 per page, newest
+first) with an optional `status` filter
+(`pending|accepted|declined|expired|cancelled`). Rows contain `id`,
+`organization_id`, `organization_renter_id`, `email`, `name` and `phone` from
+the linked profile, `invitation_type`, `status`, `expires_at`, `accepted_at`
+and `created_at`. Foreign organization invitations are never returned.
 
-**POST `/renter-invitations/{id}/cancel`** (staff) → `200` with
-`{ id, status: "cancelled" }`; a non-`pending` invitation → `409 INVITATION_CANCELLED`.
+**POST `/renter-invitations`** (staff) → `201` with
+`{ invitation: {...}, invitation_token: "<raw token>" }`. The raw token is
+returned only in this response (no mailer in v1) and only its SHA-256 hash is
+stored; the message is uniform whether or not a global renter account exists.
+
+**POST `/renter-invitations/{id}/resend`** (staff) → `200` with
+`{ invitation: {...}, invitation_token: "<new raw token>" }` and a fresh expiry;
+only `pending` invitations can be resent (`422` otherwise). Foreign org
+invitations return `404`.
+
+**POST `/renter-invitations/{id}/cancel`** (staff) → `200` with `data: []` and
+message `"Invitation cancelled."`; only `pending` invitations can be cancelled
+(`422` otherwise) and foreign org invitations return `404`. Cancellation writes
+an `invitation.cancelled` audit event.
 
 **GET `/renter/invitations`** (`auth:tenant`)
 

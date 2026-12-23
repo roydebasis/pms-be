@@ -14,6 +14,9 @@
 | POST | `/api/v1/users` | `users.invite` |
 | GET | `/api/v1/users/{targetUser}` | `users.view` |
 | PUT/PATCH | `/api/v1/users/{targetUser}` | `users.update` |
+| PATCH | `/api/v1/users/{targetUser}/status` | `users.update` |
+| GET | `/api/v1/users/{targetUser}/notification-preferences` | `users.view` |
+| PUT | `/api/v1/users/{targetUser}/notification-preferences` | `users.update` |
 | DELETE | `/api/v1/users/{targetUser}` | `users.delete` |
 | POST | `/api/v1/users/{targetUser}/role` | `users.update` |
 
@@ -26,7 +29,19 @@ credentials out of band.
 delete the global user (a person may work for several organizations).
 
 User object keys: `id`, `name`, `email`, `phone`, `email_verified_at`,
-`organizations`, `roles`. Password is never serialized.
+`status`, `organizations`, `roles`. Password is never serialized.
+
+`status` is one of `active`, `inactive`, `suspended` (default `active`). It can
+be changed through `PATCH /users/{targetUser}/status` with `{ "status": "..." }`
+or through `PUT /users/{targetUser}`; any value other than `active` revokes the
+user's existing tokens, and login rejects non-active users with
+`401 INVALID_CREDENTIALS`.
+
+Notification preferences are returned as a complete merged tree
+(`channels: {email, sms, push}`, `categories: {rent_due, maintenance_updates,
+announcements}`); `PUT` accepts partial updates and merges them with defaults.
+Changing preferences requires the same active-organization membership and
+permissions as viewing/updating the user.
 
 ### Roles
 

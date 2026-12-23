@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
+            'status' => $user->statusValue(),
             'email_verified_at' => $user->email_verified_at?->toISOString(),
             'organizations' => $this->whenLoaded('organizations', fn () => $user->organizations
                 ->map(fn ($organization): array => [

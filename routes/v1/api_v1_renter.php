@@ -8,8 +8,11 @@ use App\Http\Controllers\Api\V1\Renter\DashboardController;
 use App\Http\Controllers\Api\V1\Renter\DocumentController;
 use App\Http\Controllers\Api\V1\Renter\InvitationController;
 use App\Http\Controllers\Api\V1\Renter\LoginController;
+use App\Http\Controllers\Api\V1\Renter\LogoutController;
 use App\Http\Controllers\Api\V1\Renter\MaintenanceController;
+use App\Http\Controllers\Api\V1\Renter\MeController;
 use App\Http\Controllers\Api\V1\Renter\NotificationController;
+use App\Http\Controllers\Api\V1\Renter\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\Renter\PaymentProofController;
 use App\Http\Controllers\Api\V1\Renter\ScopedDocumentController;
 use App\Http\Controllers\Api\V1\Renter\SslCommerzController;
@@ -32,6 +35,8 @@ Route::get('/scoped-documents/{document}/serve', [ScopedDocumentController::clas
 Route::get('/avatars/{tenant}/serve', [AvatarController::class, 'serve'])->name('renter.avatars.serve');
 
 Route::middleware('auth:tenant')->group(function () {
+    Route::get('/auth/me', MeController::class)->name('renter.auth.me');
+    Route::post('/auth/logout', LogoutController::class)->name('renter.auth.logout');
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::post('/avatar', [AvatarController::class, 'store']);
     Route::get('/avatar', [AvatarController::class, 'show']);
@@ -47,8 +52,11 @@ Route::middleware('auth:tenant')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read']);
+    Route::get('/preferences', [NotificationPreferenceController::class, 'show']);
+    Route::put('/preferences', [NotificationPreferenceController::class, 'update']);
     Route::get('/maintenance-requests', [MaintenanceController::class, 'index']);
     Route::post('/maintenance-requests', [MaintenanceController::class, 'store']);
+    Route::get('/maintenance-requests/{maintenanceRequest}/comments', [MaintenanceController::class, 'comments']);
     Route::post('/maintenance-requests/{maintenance_request}/comment', [MaintenanceController::class, 'comment']);
     Route::get('/documents/{document}/download', [DocumentController::class, 'download']);
     Route::get('/documents/tenant', [ScopedDocumentController::class, 'tenantDocuments']);

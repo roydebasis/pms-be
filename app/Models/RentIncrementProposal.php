@@ -13,7 +13,7 @@ class RentIncrementProposal extends Model
 
     protected $fillable = [
         'organization_id', 'lease_id', 'current_rent', 'proposed_rent', 'approved_rent',
-        'effective_from', 'basis', 'status', 'reviewed_by_user_id',
+        'effective_from', 'basis', 'note', 'status', 'reviewed_by_user_id',
         'reviewed_at', 'review_note',
     ];
 

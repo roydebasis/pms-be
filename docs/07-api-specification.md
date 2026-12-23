@@ -82,7 +82,8 @@ Body: `organization_name`, `owner_name`, `email`, `billing_email`, `password`,
 
 ### 2.2 `POST /auth/login` ✅
 Body: `{ "email": "...", "password": "..." }`.
-`200` → `{ user: {id, email}, token, token_type: "Bearer" }`; `401 INVALID_CREDENTIALS` on failure.
+`200` → `{ user: {id, email}, token, token_type: "Bearer" }`; `401 INVALID_CREDENTIALS` on failure
+or when the user's `status` is not `active`.
 
 ### 2.3 `POST /auth/forgot-password` ✅
 Body: `{ "email": "..." }`. `200` → "Password reset link sent to your email."
@@ -95,10 +96,17 @@ Body: `{ email, password, password_confirmation, token }`.
 ### 2.5 `POST /auth/logout` ✅ (auth required)
 Invalidates the current token.
 
+Renter and platform logout follow the same token-only rule:
+`POST /api/v1/renter/auth/logout` and `POST /api/v1/platform/auth/logout`
+delete only the bearer token used for that request and return the success
+envelope with `data: []` and message `Logged out.`; other tokens for the same
+identity remain valid.
+
 ### 2.6 `GET /auth/me` ✅ (auth required)
 Returns the authenticated staff identity plus the data the SPA needs to boot:
-`{id, name, email, phone, email_verified_at, active_organization_id,
+`{id, name, email, phone, email_verified_at, status, active_organization_id,
 organizations: [{id, name, slug}], roles: [{id, name}], permissions: [string]}`.
+`status` is always one of `active` / `inactive` / `suspended`.
 
 `active_organization_id` comes from the current Sanctum token and falls back to
 the first active membership. `organizations`, `roles` and `permissions` are
@@ -149,6 +157,7 @@ Fields: `unit_number` (unique per property), `bedrooms`, `bathrooms`,
 | PUT/PATCH | `/leases/{lease}` | Update | `leases.update` |
 | DELETE | `/leases/{lease}` | Delete (soft) | `leases.update`/policy |
 | POST | `/leases/{lease}/terminate` | Set status `terminated` | `leases.terminate` |
+| GET | `/leases/{lease}/rent-revisions` | Paginated rent history (newest first) | `leases.view` |
 
 Lease payload fields: `unit_id`, `start_date`, `end_date`, `monthly_rent`,
 `security_deposit`, `rent_due_day`, `late_fee_grace_days`, `late_fee_type`,
@@ -156,6 +165,15 @@ Lease payload fields: `unit_id`, `start_date`, `end_date`, `monthly_rent`,
 `rent_increment_percent`, `rent_increment_flat_amount`,
 `rent_increment_frequency_months`, `next_increment_due_date`, and a `tenants[]`
 array of tenant IDs (with a `is_primary` flag).
+
+`GET /leases/{lease}/rent-revisions` returns the standard paginated envelope
+(20 per page, `?page=`) with newest-first revision rows:
+`{id, lease_id, old_rent, new_rent, monthly_rent, effective_from,
+effective_to, increment_mode, reason, created_by_user_id, created_at}`.
+`old_rent` is the previous chronological revision's rent (null on the first);
+`effective_from`/`effective_to` are dates or null for an open-ended revision;
+`increment_mode` mirrors the lease (`auto` / `manual_approval` / `none`).
+Foreign leases return `404 NOT_FOUND`.
 
 ---
 
@@ -225,6 +243,21 @@ Rows add `lease`, `unit`, `property`, `tenant`, and latest `payment` projections
 - Body: `{ "note"?: string ≤ 1000 }`.
 - Response: `{ "status": "rejected" }`.
 
+### 7.4 `POST /rent-increment-proposals` ✅ manual proposal
+- `authorize('create', RentIncrementProposal::class)` → `rent_increment_proposals.review`.
+- Body: `{ "lease_id": <int>, "proposed_rent": <number > 0>, "note"?: string ≤ 1000 }`.
+  `organization_id` is prohibited (`422 VALIDATION_ERROR`).
+- The lease must belong to the active organization, else `404 NOT_FOUND`. A
+  lease that already has a `pending` proposal returns `422 VALIDATION_ERROR` on
+  `lease_id`.
+- Creates a pending proposal with `basis: "Manual proposal"`,
+  `current_rent` from the lease's effective rent, `effective_from` from
+  `next_increment_due_date` (or today), and returns `201` with
+  `RentIncrementProposalResource`:
+  `{id, organization_id, lease_id, current_rent, proposed_rent, approved_rent,
+  effective_from, basis, note, status, reviewed_by_user_id, reviewed_at,
+  review_note, created_at, updated_at}`.
+
 ---
 
 ## 8. Roles — implemented (F-06)
@@ -237,14 +270,68 @@ Rows add `lease`, `unit`, `property`, `tenant`, and latest `payment` projections
 | PUT | `/roles/{role}` | `{permissions[]}` → updated role. |
 | DELETE | `/roles/{role}` | `{status: "deleted"}`; blocked for system/assigned roles. |
 
+### 8.1 Organizations — create/update workspace
+
+| Method | Path | Permission |
+|--------|------|------------|
+| POST | `/organizations` | any authenticated staff user (creates + joins new org as `org_admin`) |
+| PUT | `/organizations/{organization}` | active membership + `users.update` (org-admin proxy) |
+
+Create body: `name` (required), optional `billing_email`, `display_currency`
+(3 uppercase letters, maps to `settings.currency`), optional `settings` object.
+Creates the organization with a 15-day trial, provisions default roles, makes
+the caller an active member with `org_admin`, audits `organization.created`,
+and switches the current token's `active_organization_id` to the new workspace.
+Returns `201` with `OrganizationResource`:
+`{id, name, slug, billing_email, display_currency, settings,
+subscription_status, trial_ends_at, created_at}`.
+
+Update body accepts any of `name`, `billing_email`, `display_currency`,
+`settings`. `settings` merges into the existing JSON; `display_currency: null`
+clears the override and falls back to `BDT`. Foreign organizations return `404`.
+`organization_id` in either body is rejected (`422`).
+
+### 8.2 Personal access tokens — staff self-service
+
+| Method | Path |
+|--------|------|
+| GET | `/personal-access-tokens` |
+| POST | `/personal-access-tokens` |
+| DELETE | `/personal-access-tokens/{personalAccessToken}` |
+
+List is paginated (20 per page) and returns metadata only:
+`{id, name, abilities, active_organization_id, last_used_at, expires_at,
+created_at}` — never the raw token. Create accepts
+`{ "name": "...", "abilities"?: ["..."] }` (default `["*"]`), inherits the
+current active organization, and returns the same metadata plus `token`
+exactly once (`201`). `organization_id` is rejected (`422`). Delete is scoped to
+the caller's own tokens; another user's token returns `404`.
+
 ---
 
-## 9. User role assignment — implemented (F-06)
+## 9. User role assignment and preferences — implemented (F-06)
 
 `POST /users/{targetUser}/role` — body `{ "role_id": 3 }`.
 - `authorize('update', $targetUser)` → same org + `users.update`.
 - Role must belong to target user's org, else `422 role_id`.
 - Response: user with `roles:id,name`.
+
+User resources now include `status` (`active` / `inactive` / `suspended`,
+default `active`). Change it via `PATCH /users/{targetUser}/status` with
+`{ "status": "..." }` or via `PUT /users/{targetUser}`; moving away from
+`active` revokes that user's existing tokens and non-active users cannot log
+in (`401 INVALID_CREDENTIALS`).
+
+Notification preferences:
+- `GET /users/{targetUser}/notification-preferences` (`users.view`)
+- `PUT /users/{targetUser}/notification-preferences` (`users.update`)
+- `GET`/`PUT /api/v1/renter/preferences` (renter guard)
+
+Responses return the complete merged tree
+`{channels: {email, sms, push}, categories: {rent_due, maintenance_updates,
+announcements}}`; `PUT` accepts a partial tree and merges it with defaults.
+Staff target user must be an active member of the current organization, else
+`404`.
 
 ---
 
@@ -257,9 +344,17 @@ Rows add `lease`, `unit`, `property`, `tenant`, and latest `payment` projections
 | GET | `/maintenance-requests/{id}` | Show with comments/attachments |
 | PUT/PATCH | `/maintenance-requests/{id}` | Update / change status / assign |
 | DELETE | `/maintenance-requests/{id}` | Delete |
+| GET | `/maintenance-requests/{maintenanceRequest}/comments` | Paginated comment history |
+| POST | `/maintenance-requests/{maintenance_request}/comment` | Add comment |
 
-Comment creation and assignment are implemented (F-20); attachment upload
-remains the only deferred item. See doc 10.
+Renter mirrors: `GET/POST /api/v1/renter/maintenance-requests` and
+`GET /api/v1/renter/maintenance-requests/{maintenanceRequest}/comments` plus
+`POST /api/v1/renter/maintenance-requests/{maintenance_request}/comment`.
+Comment history uses the standard paginated envelope (`?page=`, 20 per page,
+oldest first) with rows `{id, body, author_id, author_name, created_at}`.
+Renter requests/comments are scoped to units on visible leases and return
+`404 NOT_FOUND` otherwise. Comment creation and assignment are implemented
+(F-20); attachment upload remains the only deferred item. See doc 10.
 
 ---
 

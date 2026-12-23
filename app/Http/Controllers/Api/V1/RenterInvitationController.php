@@ -19,6 +19,30 @@ use Illuminate\Support\Str;
 
 class RenterInvitationController extends Controller
 {
+    public function index(Request $request, OrganizationContext $context): JsonResponse
+    {
+        $this->assertPermission($request);
+
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:pending,accepted,declined,expired,cancelled'],
+        ]);
+
+        $organizationId = $context->current()->organizationId;
+
+        $invitations = RenterInvitation::query()
+            ->with('profile')
+            ->where('organization_id', $organizationId)
+            ->when(
+                $filters['status'] ?? null,
+                fn ($query, string $status) => $query->where('status', $status),
+            )
+            ->latest('id')
+            ->paginate(20)
+            ->through(fn (RenterInvitation $invitation): RenterInvitationResource => new RenterInvitationResource($invitation));
+
+        return ApiResponse::paginated($invitations);
+    }
+
     public function store(
         StoreRenterInvitationRequest $request,
         InviteRenterAction $action,

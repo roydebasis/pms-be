@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1\Renter;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\MaintenanceCommentResource;
 use App\Models\Lease;
 use App\Models\MaintenanceRequest;
+use App\Models\MaintenanceRequestComment;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Shared\ApiResponse;
@@ -57,6 +59,23 @@ class MaintenanceController extends Controller
         ]);
 
         return ApiResponse::success(['id' => $maintenance->id, 'title' => $maintenance->title], 'Request created.', 201);
+    }
+
+    public function comments(Request $request, MaintenanceRequest $maintenanceRequest): JsonResponse
+    {
+        /** @var Tenant $tenant */
+        $tenant = $request->user('tenant');
+        $visibleUnitIds = Lease::whereIn('id', LeaseVisibility::scopeForTenant(Lease::query(), $tenant)->pluck('id'))
+            ->pluck('unit_id');
+        abort_unless($visibleUnitIds->contains((int) $maintenanceRequest->unit_id), 404);
+
+        $comments = $maintenanceRequest->comments()
+            ->with(['user:id,name', 'tenant:id,name'])
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (MaintenanceRequestComment $comment): MaintenanceCommentResource => new MaintenanceCommentResource($comment));
+
+        return ApiResponse::paginated($comments);
     }
 
     public function comment(Request $request, MaintenanceRequest $maintenanceRequest): JsonResponse

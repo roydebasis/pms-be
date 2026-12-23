@@ -436,6 +436,52 @@
                 "security": []
             }
         },
+        "/auth/logout": {
+            "post": {
+                "operationId": "platform.auth.logout",
+                "tags": [
+                    "Logout"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Logged out."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/me": {
             "get": {
                 "operationId": "platform.me",
@@ -993,7 +1039,7 @@
                 }
             },
             "put": {
-                "operationId": "v1.platform.plans.update_10",
+                "operationId": "v1.platform.plans.update_11",
                 "tags": [
                     "Plans"
                 ],
@@ -1058,7 +1104,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.platform.plans.update_11",
+                "operationId": "v1.platform.plans.update_12",
                 "tags": [
                     "Plans"
                 ],
@@ -1490,6 +1536,171 @@
             }
         },
         "schemas": {
+            "LeaseRentRevisionResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "lease_id": {
+                        "type": "integer"
+                    },
+                    "old_rent": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "new_rent": {
+                        "type": "string"
+                    },
+                    "monthly_rent": {
+                        "type": "string"
+                    },
+                    "effective_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "effective_to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "increment_mode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by_user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "lease_id",
+                    "old_rent",
+                    "new_rent",
+                    "monthly_rent",
+                    "effective_from",
+                    "effective_to",
+                    "increment_mode",
+                    "reason",
+                    "created_by_user_id",
+                    "created_at"
+                ],
+                "title": "LeaseRentRevisionResource"
+            },
+            "MaintenanceCommentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "author_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "author_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "body",
+                    "author_id",
+                    "author_name",
+                    "created_at"
+                ],
+                "title": "MaintenanceCommentResource"
+            },
+            "PersonalAccessTokenResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "abilities": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "active_organization_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "last_used_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "expires_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "abilities",
+                    "active_organization_id",
+                    "last_used_at",
+                    "expires_at",
+                    "created_at"
+                ],
+                "title": "PersonalAccessTokenResource"
+            },
             "PlanMetadata": {
                 "type": "object",
                 "properties": {

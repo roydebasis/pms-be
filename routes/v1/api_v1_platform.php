@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Platform\AvatarController;
 use App\Http\Controllers\Api\V1\Platform\LoginController;
+use App\Http\Controllers\Api\V1\Platform\LogoutController;
 use App\Http\Controllers\Api\V1\Platform\MeController;
 use App\Http\Controllers\Api\V1\Platform\OrganizationsController;
 use App\Http\Controllers\Api\V1\Platform\PlansController;
@@ -19,6 +20,7 @@ Route::middleware('throttle:6,1')->group(function () {
 
 Route::middleware('auth:platform')->group(function () {
     Route::get('/me', MeController::class)->name('platform.me');
+    Route::post('/auth/logout', LogoutController::class)->name('platform.auth.logout');
 
     Route::post('/me/avatar', [AvatarController::class, 'store']);
     Route::get('/me/avatar', [AvatarController::class, 'show']);

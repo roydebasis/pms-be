@@ -27,7 +27,16 @@
 - URL TTL from `renter.documents.signed_url_ttl_minutes` (10); access logged.
 
 ### Maintenance (F-20)
-- Staff: `/api/v1/maintenance-requests` CRUD + `/{id}/comment`.
-- Renter: `GET/POST /api/v1/renter/maintenance-requests` and
-  `POST /{id}/comment` scoped to authorized leases.
+- Staff: `/api/v1/maintenance-requests` CRUD + `POST /{id}/comment` and
+  `GET /{maintenanceRequest}/comments`.
+- Renter: `GET/POST /api/v1/renter/maintenance-requests`,
+  `POST /{id}/comment` and `GET /{maintenanceRequest}/comments`, scoped to
+  authorized leases.
+- Comment history returns the standard paginated envelope (`?page=`, 20 per
+  page, oldest first). Each item is
+  `{id, body, author_id, author_name, created_at}`; `author_id`/`author_name`
+  come from the staff user or tenant who wrote the comment.
+- Staff see comments only for requests in the active organization. Renter
+  comment history returns `404 NOT_FOUND` when the request's unit is not on one
+  of the renter's visible leases.
 - SLA due time from priority via `MaintenanceRequest::SLA_HOURS`.

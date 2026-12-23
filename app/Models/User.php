@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\UserStatus;
+use App\Models\Concerns\HasNotificationPreferences;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,24 +16,38 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasNotificationPreferences, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'organization_id', 'name', 'email', 'password', 'phone', 'avatar_path',
+        'organization_id', 'name', 'email', 'password', 'phone', 'avatar_path', 'status',
+        'notification_preferences',
     ];
 
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'notification_preferences',
+    ];
+
+    protected $attributes = [
+        'status' => 'active',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'status' => UserStatus::class,
+        'notification_preferences' => 'array',
     ];
 
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function statusValue(): string
+    {
+        $status = $this->status;
+
+        return $status instanceof UserStatus ? $status->value : UserStatus::from((string) $status)->value;
     }
 
     /**

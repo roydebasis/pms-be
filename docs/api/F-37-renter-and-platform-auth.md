@@ -32,6 +32,40 @@ previous tokens. `email_verified_at` may be `null`: login is allowed, but
 accepting an invitation still fails until the signed verification link from
 `POST /renter/auth/register` has been opened.
 
+### Renter `/auth/me` and logout
+
+`GET /api/v1/renter/auth/me` returns:
+
+```json
+{
+  "status": "success",
+  "message": "Success",
+  "data": {
+    "tenant": {
+      "id": 12,
+      "name": "Riley Renter",
+      "email": "renter@example.test",
+      "phone": "555-0100",
+      "email_verified_at": "2026-11-30T09:00:00+00:00",
+      "avatar": { "path_set": false, "mime": null, "size": null, "uploaded_at": null },
+      "abilities": ["view_ledger", "pay", "download_statement"]
+    },
+    "organizations": [
+      { "id": 1, "name": "Acme Property Mgmt" }
+    ]
+  }
+}
+```
+
+`organizations` contains organizations where the renter has at least one visible
+lease; `tenant.abilities` is `[]` when no organization is reachable. A signed
+avatar `url` is added when `avatar.path_set` is true.
+
+`POST /api/v1/renter/auth/logout` and `POST /api/v1/platform/auth/logout`
+invalidate only the bearer token used for the request and return the success
+envelope with `data: []` and message `Logged out.`; other tokens for the same
+identity remain valid.
+
 ### Platform admin login
 
 `POST /api/v1/platform/auth/login`
@@ -72,6 +106,21 @@ expose only identity metadata and `platform.*` abilities (AD-05).
   platform tokens cannot authenticate on staff routes (AD-03).
 - Store tokens per surface on the client (`zoniq-token-staff`,
   `zoniq-token-renter`, `zoniq-token-platform`); never mix them.
+
+### Personal access tokens (staff)
+
+| Method | Path |
+|--------|------|
+| GET | `/api/v1/personal-access-tokens` |
+| POST | `/api/v1/personal-access-tokens` |
+| DELETE | `/api/v1/personal-access-tokens/{personalAccessToken}` |
+
+List is paginated (20 per page) and returns token metadata only; raw tokens are
+never stored in plaintext and never returned by list. Create accepts
+`{ "name": "...", "abilities"?: ["..."] }` (default `["*"]`) and returns the raw
+`token` exactly once in addition to metadata; `organization_id` is rejected
+(`422`), and the new token inherits the current active organization. Delete is
+scoped to the caller's own tokens; deleting another user's token returns `404`.
 
 Full onboarding flow for renters remains: staff invitation token →
 `POST /renter/auth/register` → signed verification URL →

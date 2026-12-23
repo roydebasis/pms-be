@@ -20,12 +20,15 @@ class LeaseOccupant extends Model
         'identity_document_path', 'identity_document_original_name',
         'identity_document_mime', 'identity_document_size',
         'identity_document_uploaded_at',
+        'document_path', 'document_original_name', 'document_mime',
+        'document_size', 'document_uploaded_at',
     ];
 
     protected $casts = [
         'identity_document_number' => 'encrypted',
         'date_of_birth' => 'date',
         'identity_document_uploaded_at' => 'datetime',
+        'document_uploaded_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -51,7 +54,7 @@ class LeaseOccupant extends Model
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array{original_name: string|null, mime: string|null, size: int|null, uploaded_at: string|null}|null
      */
     public function identityDocumentMetadata(): ?array
     {
@@ -62,8 +65,30 @@ class LeaseOccupant extends Model
         return [
             'original_name' => $this->identity_document_original_name,
             'mime' => $this->identity_document_mime,
-            'size' => $this->identity_document_size,
+            'size' => $this->identity_document_size === null ? null : (int) $this->identity_document_size,
             'uploaded_at' => $this->identity_document_uploaded_at?->toISOString(),
+        ];
+    }
+
+    public function hasDocument(): bool
+    {
+        return $this->document_path !== null;
+    }
+
+    /**
+     * @return array{original_name: string|null, mime: string|null, size: int|null, uploaded_at: string|null}|null
+     */
+    public function documentMetadata(): ?array
+    {
+        if (! $this->hasDocument()) {
+            return null;
+        }
+
+        return [
+            'original_name' => $this->document_original_name,
+            'mime' => $this->document_mime,
+            'size' => $this->document_size === null ? null : (int) $this->document_size,
+            'uploaded_at' => $this->document_uploaded_at?->toISOString(),
         ];
     }
 

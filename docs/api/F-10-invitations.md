@@ -11,9 +11,16 @@
 
 | Method | Path |
 |--------|------|
+| GET | `/api/v1/renter-invitations` |
 | POST | `/api/v1/renter-invitations` |
 | POST | `/api/v1/renter-invitations/{renterInvitation}/resend` |
 | POST | `/api/v1/renter-invitations/{renterInvitation}/cancel` |
+
+`GET /renter-invitations` returns the active organization's invitations in the
+standard paginated envelope (`?page=`, 20 per page, newest first), with optional
+`status` filter `pending|accepted|declined|expired|cancelled`. Rows include the
+invitation fields plus `name` and `phone` from the linked renter profile. A
+foreign organization's invitations are never returned.
 
 Create body: `name`, `email`, `phone`, optional `lease_id`. The server creates
 or reuses the org-specific renter profile and decides internally whether the
@@ -27,6 +34,8 @@ Success `201` data:
     "organization_id": 1,
     "organization_renter_id": 1,
     "email": "renter@example.test",
+    "name": "Riley Renter",
+    "phone": "555-0100",
     "invitation_type": "new_renter",
     "status": "pending",
     "expires_at": "2026-12-04T00:00:00.000000Z",

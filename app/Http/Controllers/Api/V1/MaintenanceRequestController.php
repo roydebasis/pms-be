@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\MaintenanceCommentResource;
 use App\Models\MaintenanceRequest;
+use App\Models\MaintenanceRequestComment;
 use App\Models\Unit;
 use App\Shared\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -80,6 +82,19 @@ class MaintenanceRequestController extends Controller
         $maintenanceRequest->update($data);
 
         return ApiResponse::success(['id' => $maintenanceRequest->id, 'status' => $maintenanceRequest->status], 'Request updated.');
+    }
+
+    public function comments(Request $request, MaintenanceRequest $maintenanceRequest): JsonResponse
+    {
+        $this->authorize('view', $maintenanceRequest);
+
+        $comments = $maintenanceRequest->comments()
+            ->with(['user:id,name', 'tenant:id,name'])
+            ->orderBy('id')
+            ->paginate(20)
+            ->through(fn (MaintenanceRequestComment $comment): MaintenanceCommentResource => new MaintenanceCommentResource($comment));
+
+        return ApiResponse::paginated($comments);
     }
 
     public function comment(Request $request, MaintenanceRequest $maintenanceRequest): JsonResponse
