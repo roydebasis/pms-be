@@ -27,11 +27,18 @@ php artisan view:cache
 
 Demo seed data (`php artisan db:seed`) is optional and must never be used in production.
 
+CORS: set `FRONTEND_URL` to the SPA's exact origin (for example
+`https://app.example.com`, no wildcard and no trailing slash). The API only
+allows that single origin in `config/cors.php`.
+
 ## Releases
 
 1. Deploy code, then run `php artisan migrate --force`.
    - Migrations are additive: the `lease_tenants` compatibility view is dropped
      (F-23); `lease_tenants_legacy` is retained as history only.
+   - The `users.status` migration and `backfill_user_status_to_active` must run
+     so existing staff rows are `active` (null/empty legacy values are backfilled);
+     staff login and `GET /api/v1/users` rely on this column.
    - Never edit an already-deployed migration; add a new one.
 2. Clear/rebuild caches: `php artisan optimize:clear && php artisan config:cache`.
 3. Restart queue workers so they pick up new code: `php artisan queue:restart`.

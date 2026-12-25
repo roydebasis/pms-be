@@ -47,7 +47,16 @@ class User extends Authenticatable
     {
         $status = $this->status;
 
-        return $status instanceof UserStatus ? $status->value : UserStatus::from((string) $status)->value;
+        if ($status === null || $status === '') {
+            return UserStatus::ACTIVE->value;
+        }
+
+        return $status instanceof UserStatus ? $status->value : (string) $status;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->statusValue() === UserStatus::ACTIVE->value;
     }
 
     /**

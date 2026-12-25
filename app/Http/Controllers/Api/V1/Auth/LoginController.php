@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Enums\ApiErrorCode;
-use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Auth\LoginRequest;
 use App\Models\User;
@@ -20,7 +19,7 @@ class LoginController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password) || $user->status !== UserStatus::ACTIVE) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password) || ! $user->isActive()) {
             return ApiResponse::error(
                 message: 'The provided credentials are incorrect.',
                 errorCode: ApiErrorCode::InvalidCredentials->value,

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreUserRequest;
 use App\Http\Requests\Api\V1\UpdateUserRequest;
@@ -96,7 +95,7 @@ class UserController extends Controller
 
         $targetUser->update($request->validated());
 
-        if ($targetUser->status !== UserStatus::ACTIVE) {
+        if (! $targetUser->isActive()) {
             $targetUser->tokens()->delete();
         }
 
@@ -116,7 +115,7 @@ class UserController extends Controller
 
         $targetUser->update(['status' => $request->validated('status')]);
 
-        if ($targetUser->status !== UserStatus::ACTIVE) {
+        if (! $targetUser->isActive()) {
             $targetUser->tokens()->delete();
         }
 

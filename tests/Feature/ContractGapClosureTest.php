@@ -412,6 +412,11 @@ it('exposes and updates staff status through dedicated and generic endpoints', f
     gapWithToken($this, gapMemberToken($organization))
         ->patchJson("/api/v1/users/{$target->id}/status", ['status' => 'inactive'])
         ->assertForbidden();
+
+    $legacy = new User;
+    $legacy->setRawAttributes(['status' => null], true);
+    expect($legacy->statusValue())->toBe('active')
+        ->and($legacy->isActive())->toBeTrue();
 });
 
 it('creates and updates an organization workspace', function () {
