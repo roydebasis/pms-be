@@ -9,7 +9,10 @@ return [
 
     // Must be the Vue app's exact origin — a wildcard ('*') is rejected by
     // browsers once supports_credentials is true, so don't use '*' here.
-    'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:5173')],
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('FRONTEND_URL', 'http://localhost:5173')),
+    ))),
 
     'allowed_origins_patterns' => [],
 
